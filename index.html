@@ -15,7 +15,9 @@
 <meta property="og:title" content="IncogNotes: private notes that stay on your phone">
 <meta property="og:description" content="An offline notes app for Android. No account, no ads, no tracking. Coming to Google Play.">
 <meta property="og:url" content="https://incognotes.github.io/">
-<meta property="og:image" content="https://incognotes.github.io/img/share.png">
+<!-- A new file name makes apps fetch it again: they remember a failed image by its address. -->
+<meta property="og:image" content="https://incognotes.github.io/img/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="IncogNotes app icon: a notebook under a hanging lamp">
@@ -518,7 +520,7 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
       <ul class="elist">
         <li><b>Subject and exam date</b> at the top of the sheet</li>
         <li><b>A reminder</b> for when you want to revise</li>
-        <li><b>A checklist of subtopics</b> with a progress chip</li>
+        <li><b>A checklist of subtopics</b> with urgency flags and a progress chip</li>
         <li><b>Maths drawn as you type</b>: fractions, powers, Greek letters</li>
         <li><b>Past papers as PDFs</b> you can read and mark up</li>
         <li><b>Share it as a PDF</b> with your study group</li>
@@ -534,13 +536,14 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
         <span class="st-prog"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><output>2/4</output></span>
       </div>
       <p class="sh-txt">Chemistry is hard, we all know that. At least the notes are easy now.</p>
+      <!-- Box, flag, text, as in the app. The flag is a button, so it sits between two labels, not inside one. -->
       <div class="sh-list" role="group" aria-label="Subtopics">
-        <label><input type="checkbox" checked><i class="bx"></i><span>Mole concept</span></label>
-        <label><input type="checkbox" checked><i class="bx"></i><span>Chemical bonding</span></label>
-        <label><input type="checkbox"><i class="bx"></i><span>Previous year questions</span></label>
-        <label><input type="checkbox"><i class="bx"></i><span>Revision</span></label>
+        <div class="sh-row"><input type="checkbox" id="st1" checked><label for="st1" class="bx"></label><button type="button" class="prio" data-p="low" aria-label="Low priority - tap to change"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button><label for="st1">Mole concept</label></div>
+        <div class="sh-row"><input type="checkbox" id="st2" checked><label for="st2" class="bx"></label><button type="button" class="prio" data-p="medium" aria-label="Medium priority - tap to change"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button><label for="st2">Chemical bonding</label></div>
+        <div class="sh-row"><input type="checkbox" id="st3"><label for="st3" class="bx"></label><button type="button" class="prio" data-p="high" aria-label="High priority - tap to change"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button><label for="st3">Previous year questions</label></div>
+        <div class="sh-row"><input type="checkbox" id="st4"><label for="st4" class="bx"></label><button type="button" class="prio" data-p="" aria-label="No priority set - tap to set"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></button><label for="st4">Revision</label></div>
       </div>
-      <p class="chint">Try it: tick the last two.</p>
+      <p class="chint">Try it: tap a flag to say how urgent it is, and tick a topic.</p>
     </div>
   </div>
 </section>

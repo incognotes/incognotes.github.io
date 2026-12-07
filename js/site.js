@@ -138,6 +138,14 @@
       chip.classList.toggle('all', n === boxes.length);
     };
     boxes.forEach(b => b.addEventListener('change', count));
+    // A flag cycles as in the app (ChecklistBlockWidget.kt): none, high, medium, low, none. Its words are the app's.
+    const NEXT = { '': 'high', high: 'medium', medium: 'low', low: '' };
+    const SAY = { '': 'No priority set - tap to set', high: 'High priority - tap to change',
+      medium: 'Medium priority - tap to change', low: 'Low priority - tap to change' };
+    document.querySelector('.sh-list').addEventListener('click', e => {
+      const f = e.target.closest('.prio');
+      if (f) { f.dataset.p = NEXT[f.dataset.p]; f.setAttribute('aria-label', SAY[f.dataset.p]); }
+    });
   })();
 
   const device = document.getElementById('device');
