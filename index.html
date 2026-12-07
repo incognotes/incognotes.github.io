@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncogNotes: private notes that stay on your phone</title>
+<meta name="description" content="An offline notes app for Android. No account, no ads, no tracking. Your notes are encrypted on your phone. Coming to Google Play.">
+<meta name="theme-color" content="#FAF9F6">
+<!-- Testing with friends: keeps search engines from listing the site. Remove at launch (also privacy\, 404). -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- Link previews (WhatsApp, Instagram...). They need full addresses: change them if the site's address changes. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="IncogNotes: private notes that stay on your phone">
+<meta property="og:description" content="An offline notes app for Android. No account, no ads, no tracking. Coming to Google Play.">
+<meta property="og:url" content="https://incognotes.github.io/">
+<meta property="og:image" content="https://incognotes.github.io/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="IncogNotes app icon: a notebook under a hanging lamp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Runs before first paint: the visitor's saved look (written by theme.js; Sophisticated light
+// otherwise) and the phone's size, so nothing flashes or jumps.
+(function (h) {
+  try {
+    var l = JSON.parse(localStorage.getItem('look')) || {};
+    h.dataset.theme = l.mode || 'light';
+    if (l.css) l.css.split(';').forEach(function (d) { var p = d.split(':'); h.style.setProperty(p[0], p[1]); });
+  } catch (e) {}
+  h.classList.add('js');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) h.classList.add('intro');
+  // Pinned story on wide screens: fit the phone to the height. Elsewhere: to the width.
+  window.fitPhone = function () {
+    var w = innerWidth, v = innerHeight;
+    var s = w >= 1024 && v >= 600 ? Math.min(1.1, (v - 108) / 736) : Math.min(.9, (w - 48) / 352, v * .7 / 736);
+    h.style.setProperty('--s', s.toFixed(3));
+  };
+  fitPhone();
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="css/site.css">
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script src="js/theme.js" defer></script>
+<script src="js/site.js" defer></script>
+<style>
+  /* Scene 0 before the script runs: the new note isn't in the list yet. */
+  .js #screen .card-new { opacity: 0; }
+  .js #screen .col-rest { transform: translateY(-128px); }
+  /* First-load fade-in of the list. If the script never runs, show the cards after 2 s anyway. */
+  .intro #screen .col-rest .card, .intro #screen .notes > .col:last-child .card { opacity: 0; animation: show 0s 2s forwards; }
+  @keyframes show { to { opacity: 1; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2C4E"/><stop offset="1" stop-color="#0A0F1E"/></linearGradient>
+    <radialGradient id="g-planet" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#F6DB98"/><stop offset="1" stop-color="#A97C33"/></radialGradient>
+    <linearGradient id="g-beach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7B267"/><stop offset=".55" stop-color="#F4845F"/><stop offset=".56" stop-color="#2E7D8C"/><stop offset=".78" stop-color="#1F5F6B"/><stop offset=".79" stop-color="#E9C98F"/></linearGradient>
+  </defs>
+  <!-- The note's photo, as a picture: a planet and its moon. -->
+  <symbol id="art-orbit" viewBox="0 0 304 120" preserveAspectRatio="xMidYMid slice">
+    <rect width="304" height="120" fill="url(#g-sky)"/>
+    <g fill="#fff"><circle cx="22" cy="18" r="1"/><circle cx="58" cy="92" r=".8"/><circle cx="96" cy="26" r="1.2"/><circle cx="214" cy="14" r="1"/><circle cx="268" cy="98" r="1.1"/><circle cx="286" cy="30" r=".8"/><circle cx="34" cy="62" r=".7"/><circle cx="238" cy="104" r=".7"/></g>
+    <ellipse cx="156" cy="62" rx="112" ry="30" fill="none" stroke="#9DBBEA" stroke-opacity=".55" stroke-dasharray="3 6"/>
+    <circle cx="156" cy="62" r="25" fill="url(#g-planet)"/>
+    <circle cx="266" cy="54" r="7" fill="#CFD8E6"/>
+  </symbol>
+  <symbol id="art-beach" viewBox="0 0 123 84" preserveAspectRatio="xMidYMid slice">
+    <rect width="123" height="84" fill="url(#g-beach)"/><circle cx="84" cy="34" r="11" fill="#FFE3A3"/>
+    <path d="M0 66c20-4 40 3 62 0s42-4 61 0v18H0z" fill="#E9C98F"/>
+  </symbol>
+  <symbol id="art-sketch" viewBox="0 0 123 84" preserveAspectRatio="xMidYMid slice">
+    <rect width="123" height="84" fill="#fff"/>
+    <g fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"><circle cx="34" cy="56" r="15"/><circle cx="90" cy="56" r="15"/><path d="M34 56l18-24h28l10 24M52 32l12 24h-30M80 32l-4-8h-8"/></g>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-view-list" viewBox="0 0 24 24"><path d="M3 14h4v-4H3v4zm0 5h4v-4H3v4zM3 9h4V5H3v4zm5 5h13v-4H8v4zm0 5h13v-4H8v4zM8 5v4h13V5H8z"/></symbol>
+  <symbol id="i-archive" viewBox="0 0 24 24"><path d="m20.54 5.23-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5 6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></symbol>
+  <symbol id="i-push-pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-note-alt" viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7-.25c.41 0 .75.34.75.75s-.34.75-.75.75-.75-.34-.75-.75.34-.75.75-.75zM9.1 17H7v-2.14l5.96-5.96 2.12 2.12L9.1 17zm7.75-7.73-1.06 1.06-2.12-2.12 1.06-1.06c.2-.2.51-.2.71 0l1.41 1.41c.2.2.2.51 0 .71z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-description" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+  <symbol id="i-check-box" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-9 14-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-functions" viewBox="0 0 24 24"><path d="M18 4H6v2l6.5 6L6 18v2h12v-3h-7l5-5-5-5h7z"/></symbol>
+  <symbol id="i-grid-on" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
+  <symbol id="i-gesture" viewBox="0 0 24 24"><path d="M4.59 6.89c.7-.71 1.4-1.35 1.71-1.22.5.2 0 1.03-.3 1.52-.25.42-2.86 3.89-2.86 6.31 0 1.28.48 2.34 1.34 2.98.75.56 1.74.73 2.64.46 1.07-.31 1.95-1.4 3.06-2.77 1.21-1.49 2.83-3.44 4.08-3.44 1.63 0 1.65 1.01 1.76 1.79-3.78.64-5.38 3.67-5.38 5.37 0 1.7 1.44 3.09 3.21 3.09 1.63 0 4.29-1.33 4.69-6.1H21v-2.5h-2.47c-.15-1.65-1.09-4.2-4.03-4.2-2.25 0-4.18 1.91-4.94 2.84-.58.73-2.06 2.48-2.29 2.72-.25.3-.68.84-1.11.84-.45 0-.72-.83-.36-1.92.35-1.09 1.4-2.86 1.85-3.52.78-1.14 1.3-1.92 1.3-3.28C8.95 3.69 7.31 3 6.44 3 5.12 3 3.97 4 3.72 4.25c-.36.36-.66.66-.88.93l1.75 1.71zm9.29 11.66c-.31 0-.74-.26-.74-.72 0-.6.73-2.2 2.87-2.76-.3 2.69-1.43 3.48-2.13 3.48z"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol>
+  <symbol id="i-arrow-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-arrow-forward" viewBox="0 0 24 24"><path d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16a8.002 8.002 0 0 1 7.6-5.5c1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></symbol>
+  <symbol id="i-more-vert" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-highlight" viewBox="0 0 24 24"><path d="M22 24H2v-4h20v4zM13.06 5.19l3.75 3.75L7.75 18H4v-3.75l9.06-9.06zm4.82 2.68-3.75-3.75 1.83-1.83a.996.996 0 0 1 1.41 0l2.34 2.34c.39.39.39 1.02 0 1.41l-1.83 1.83z"/></symbol>
+  <symbol id="i-bullets" viewBox="0 0 24 24"><path d="M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z"/></symbol>
+  <symbol id="i-numbered" viewBox="0 0 24 24"><path d="M2 17h2v.5H3v1h1v.5H2v1h3v-4H2v1zm1-9h1V4H2v1h1v3zm-1 3h1.8L2 13.1v.9h3v-1H3.2L5 10.9V10H2v1zm5-6v2h14V5H7zm0 14h14v-2H7v2zm0-6h14v-2H7v2z"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z"/></symbol>
+  <symbol id="i-expand-more" viewBox="0 0 24 24"><path d="M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m23 1-2.5 1.4L18 1l1.4 2.5L18 6l2.5-1.4L23 6l-1.4-2.5L23 1zm-8.34 6.22 2.12 2.12-2.44 2.44.81.81 2.55-2.55a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0L11.4 8.84l.81.81 2.45-2.43zm-.78 6.65-3.75-3.75-6.86-6.86L2 4.53l6.86 6.86-6.57 6.57a.996.996 0 0 0 0 1.41l2.34 2.34c.39.39 1.02.39 1.41 0l6.57-6.57L19.47 22l1.27-1.27-6.86-6.86z"/></symbol>
+  <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></symbol>
+  <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M22.99 9C19.15 5.16 13.8 3.76 8.84 4.78l2.52 2.52c3.47-.17 6.99 1.05 9.63 3.7l2-2zm-4 4a9.793 9.793 0 0 0-4.49-2.56l3.53 3.53.96-.97zM2 3.05 5.07 6.1C3.6 6.82 2.22 7.78 1 9l1.99 2c1.24-1.24 2.67-2.16 4.2-2.77l2.24 2.24A9.684 9.684 0 0 0 5 13v.01L6.99 15a7.042 7.042 0 0 1 4.92-2.06L18.98 20l1.27-1.26L3.29 1.79 2 3.05zM9 17l3 3 3-3a4.237 4.237 0 0 0-6 0z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><path d="M3 18h12v-2H3v2zM3 6v2h18V6H3zm0 7h18v-2H3v2z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></symbol>
+  <symbol id="i-no-eye" viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></symbol>
+  <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2a.506.506 0 0 1 .2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67a.49.49 0 0 1-.44.28zM3.5 9.72a.499.499 0 0 1-.41-.79c.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 5.65c1.5.77 2.76 1.86 3.75 3.25a.5.5 0 0 1-.12.7c-.23.16-.54.11-.7-.12a9.388 9.388 0 0 0-3.39-2.94c-2.87-1.47-6.54-1.47-9.4.01-1.36.7-2.5 1.7-3.4 2.96-.08.14-.23.21-.39.21zm6.25 12.07a.47.47 0 0 1-.35-.15c-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1a7.297 7.297 0 0 1-2.17-5.22c0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29a11.14 11.14 0 0 1-.73-3.96c0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.6 7.51-4.6 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></symbol>
+  <symbol id="i-location-off" viewBox="0 0 24 24"><path d="M12 6.5A2.5 2.5 0 0 1 14.5 9c0 .74-.33 1.39-.83 1.85l3.63 3.63c.98-1.86 1.7-3.8 1.7-5.48 0-3.87-3.13-7-7-7a7 7 0 0 0-5.04 2.15l3.19 3.19c.46-.52 1.11-.84 1.85-.84zm4.37 9.6-4.63-4.63-.11-.11L3.27 3 2 4.27l3.18 3.18C5.07 7.95 5 8.47 5 9c0 5.25 7 13 7 13s1.67-1.85 3.38-4.35L18.73 21 20 19.73l-3.63-3.63z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path d="M21 10h-8.35A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H13l2 2 2-2 2 2 4-4.04L21 10zM7 15c-1.65 0-3-1.35-3-3s1.35-3 3-3 3 1.35 3 3-1.35 3-3 3z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
+  <symbol id="i-menu-book" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/><path d="M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1a2.996 2.996 0 0 0-5.5-1.65l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></symbol>
+  <!-- Not a Material icon: a hat and glasses, the usual "incognito" sign a keyboard shows. -->
+  <symbol id="i-incognito" viewBox="0 0 24 24"><path d="M6 10 7.6 4.6a1 1 0 0 1 1.3-.6L12 5.2 15.1 4a1 1 0 0 1 1.3.6L18 10z"/><rect x="2" y="10.2" width="20" height="2" rx="1"/><path d="M7.5 14.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6zm9 0a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6zM10.5 17h3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="logo" href="./"><img src="img/icon.svg" alt="" width="34" height="34">Incog<span>Notes</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <button class="lamp" type="button" data-lamp aria-label="Turn the light off (dark theme)">
+    <span class="glow"></span>
+    <svg viewBox="0 0 64 96" aria-hidden="true"><g class="hang">
+      <path class="cord" d="M32 0V43"/><rect class="cap" x="28.5" y="41" width="7" height="5" rx="1.6"/>
+      <path class="shade" d="M16 63a16 16 0 0 1 32 0z"/><ellipse class="mouth" cx="32" cy="63" rx="16" ry="2.6"/>
+      <g class="pull"><path d="M42 62V85"/><circle class="bead" cx="42" cy="88" r="3.2"/></g>
+    </g></svg>
+  </button>
+  <a class="btn" href="#join" data-tester>Become a tester</a>
+</header>
+
+<main id="main">
+<section class="story" aria-label="What IncogNotes does">
+  <div class="hero">
+    <span class="eyebrow">Notes for Android</span>
+    <h1>Your notes stay on your phone.</h1>
+    <p class="lead">IncogNotes is an offline notes app. No account, no ads, no tracking. Everything you write is encrypted on your phone.</p>
+    <div class="cta-row">
+      <a class="btn" href="#join" data-tester><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Become a tester</a>
+      <a class="btn ghost" href="#privacy">How it stays private</a>
+    </div>
+    <p class="soon">Coming to Google Play. Testing now.</p>
+    <button class="browse" type="button" data-open="themes"><span class="dots"><i></i><i></i><i></i></span>Browse themes <small data-theme-name>Sophisticated</small></button>
+  </div>
+
+  <aside class="hero-pick" aria-labelledby="pick-h">
+    <span class="eyebrow">Make it yours</span>
+    <h2 id="pick-h">Pick your theme.</h2>
+    <p>The app's 13 themes, each light and dark. The whole site changes with it.</p>
+    <div class="picker" data-picker role="group" aria-label="Themes"></div>
+    <div class="pick-row">
+      <div class="seg" role="group" aria-label="Light or dark"><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
+      <span>or pull the lamp's cord</span>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="phone" aria-hidden="true">
+        <div class="screen" id="screen">
+          <div class="cam"></div>
+          <div class="sbar"><span>6:26</span><svg viewBox="0 0 34 12"><path d="M1 11h2V8H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z"/><rect x="19" y="1.5" width="12" height="9" rx="2.2" fill="none" stroke="currentColor"/><rect x="21" y="3.5" width="7" height="5" rx="1"/><rect x="31.6" y="4.2" width="1.4" height="3.6" rx=".6"/></svg></div>
+
+          <div class="home">
+            <div class="search"><svg class="ic"><use href="#i-search"/></svg><span>Search notes</span><svg class="ic"><use href="#i-view-list"/></svg></div>
+            <div class="chips"><span class="chip on">All Notes</span><span class="chip"><svg class="ic"><use href="#i-archive"/></svg>Archived</span><span class="chip">Study</span><span class="chip">Home</span></div>
+            <div class="notes">
+              <div class="col">
+                <div class="card card-new">
+                  <div class="stack open-v">
+                    <div>
+                      <div class="c-head"><span class="c-t">Physics revision</span><svg class="ic pin"><use href="#i-push-pin"/></svg></div>
+                      <p class="c-p">Gravity pulls every two masses together. Mock test on Friday.</p>
+                    </div>
+                    <div class="locked">
+                      <div class="c-head"><span class="c-t">Locked note</span><svg class="ic pin"><use href="#i-push-pin"/></svg><svg class="ic c-lock-ic"><use href="#i-lock"/></svg></div>
+                      <p class="c-p">Unlock to view</p>
+                    </div>
+                  </div>
+                  <p class="c-d">7 Dec 2026, 6:26 PM</p>
+                </div>
+                <div class="col-rest">
+                  <div class="card"><div class="c-head"><span class="c-t">Groceries</span></div><p class="c-p">Milk, rice, eggs, coffee, bread</p><p class="c-d">5 Dec 2026, 8:12 PM</p></div>
+                  <div class="card"><div class="c-head"><span class="c-t">Trip to Goa</span></div><svg class="c-th"><use href="#art-beach"/></svg><p class="c-p">Train booked. Pack light.</p><p class="c-d">28 Nov 2026, 10:04 AM</p></div>
+                  <div class="card"><div class="c-head"><span class="c-t">Chemistry</span></div><p class="c-p">pV = nRT. Sulphuric acid is H<sub>2</sub>SO<sub>4</sub>.</p><p class="c-d">3 Dec 2026, 4:40 PM</p></div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="card"><div class="c-head"><span class="c-t">December</span></div><p class="c-p">Revision guide, lab coat, mock test</p><p class="c-d">7 Dec 2026, 1:15 PM</p></div>
+                <div class="card"><div class="c-head"><span class="c-t">Ideas</span></div><p class="c-p">Start the lab report with the graph, then the method.</p><p class="c-d">1 Dec 2026, 11:30 PM</p></div>
+                <div class="card"><div class="c-head"><span class="c-t">Bike</span></div><svg class="c-th"><use href="#art-sketch"/></svg><p class="c-p">Sketch</p><p class="c-d">24 Nov 2026, 6:02 PM</p></div>
+              </div>
+            </div>
+            <div class="fab"><svg class="ic"><use href="#i-note-alt"/></svg></div>
+            <div class="navbar"><span class="on"><svg class="ic"><use href="#i-note-alt"/></svg></span><span><svg class="ic"><use href="#i-folder"/></svg></span><span><svg class="ic"><use href="#i-settings"/></svg></span></div>
+          </div>
+
+          <div class="scrim"></div>
+          <div class="sheet">
+            <div class="handle"></div>
+            <div class="opt"><svg class="ic"><use href="#i-description"/></svg><div><b>Plain Note</b><small>Text</small></div></div>
+            <div class="opt"><svg class="ic"><use href="#i-check-box"/></svg><div><b>Checklist</b><small>To-dos</small></div></div>
+            <div class="opt"><svg class="ic"><use href="#i-functions"/></svg><div><b>Formula Sheet</b><small>Formulas</small></div></div>
+            <div class="opt"><svg class="ic"><use href="#i-grid-on"/></svg><div><b>Table</b><small>Rows and columns</small></div></div>
+            <div class="opt"><svg class="ic"><use href="#i-wallet"/></svg><div><b>Expense Tracker</b><small>Spending</small></div></div>
+            <div class="opt"><svg class="ic"><use href="#i-gesture"/></svg><div><b>Sketch</b><small>Drawing</small></div></div>
+            <div class="opt opt-study"><span class="press"></span><svg class="ic"><use href="#i-school"/></svg><div><b>Study Sheet</b><small>Topics, formulas, summary</small></div></div>
+          </div>
+
+          <div class="editor">
+            <div class="appbar">
+              <span><svg class="ic"><use href="#i-arrow-back"/></svg></span><i class="sp"></i>
+              <span><svg class="ic"><use href="#i-undo"/></svg></span><span><svg class="ic"><use href="#i-redo"/></svg></span>
+              <span><svg class="ic"><use href="#i-push-pin"/></svg><svg class="ic pin-on"><use href="#i-push-pin"/></svg></span>
+              <span><svg class="ic"><use href="#i-mic"/></svg></span><span><svg class="ic"><use href="#i-more-vert"/></svg></span>
+            </div>
+            <div class="docv">
+              <div class="doc">
+                <div class="ttl"><span class="ph">Title</span><span data-t="Physics revision"></span><span class="caret c-ttl"></span></div>
+                <div class="schips-v"><div class="schips">
+                  <span class="sc"><svg class="ic"><use href="#i-school"/></svg>Physics</span>
+                  <span class="sc"><svg class="ic"><use href="#i-calendar"/></svg>14 Mar 2027</span>
+                  <span class="sc"><svg class="ic"><use href="#i-bell"/></svg>Fri, 12 Mar, 6:00 PM</span>
+                  <span class="sc sc-prog"><i class="green"></i><svg class="ic"><use href="#i-check-circle"/></svg><span class="prog">3/5</span></span>
+                </div></div>
+                <div class="tb">
+                  <p class="t1"><b data-t="Gravity"></b><span data-t=" pulls every two masses together. "></span><i data-t="Mock test on Friday."></i><span data-t=" "></span><mark data-t="Learn this formula:"></mark><span class="caret c-t1"></span></p>
+                  <p class="m1"><span class="swap"><span class="raw" data-t="$F = GM/R^2$"></span><span class="drawn d1">F = <span class="frac"><span>GM</span><span>R<sup>2</sup></span></span></span></span><span class="caret c-m1"></span></p>
+                  <p class="m2"><span data-t="Water is "></span><span class="swap"><span class="raw" data-t="$H_2O$"></span><span class="drawn d2">H<sub>2</sub>O</span></span><span class="caret c-m2"></span></p>
+                </div>
+                <div class="blk blk-photo"><svg class="art-svg"><use href="#art-orbit"/></svg></div>
+                <div class="blk blk-pdf">
+                  <div class="pdf-h"><svg class="ic"><use href="#i-pdf"/></svg><span>Chapter 7 Gravitation.pdf</span><small>12 pages</small></div>
+                  <div class="pg">
+                    <b>7.3 Universal law of gravitation</b>
+                    <i style="width:92%"></i><i style="width:86%"></i><i style="width:64%"></i>
+                    <p class="f">F = G <span class="frac"><span>m<sub>1</sub>m<sub>2</sub></span><span>r<sup>2</sup></span></span></p>
+                    <i style="width:90%"></i><i style="width:72%"></i>
+                    <svg class="pen" viewBox="0 0 284 128"><path class="pen1" pathLength="1" d="M34 70c-2-14 40-20 82-18s50 10 46 22-60 16-96 12-30-8-32-16z" stroke="#E53935" stroke-width="2"/><path class="pen2" pathLength="1" d="M14 118c40-3 90 1 150-2" stroke="#1E63D6" stroke-width="2.4"/></svg>
+                  </div>
+                </div>
+                <div class="blk blk-check">
+                  <div class="ci done"><span class="box"><span class="fill"><svg class="ic"><use href="#i-check"/></svg></span></span><span class="flag"><svg class="ic f-low"><use href="#i-flag"/></svg></span><span class="ci-t">Read chapter 7</span></div>
+                  <div class="ci done"><span class="box"><span class="fill"><svg class="ic"><use href="#i-check"/></svg></span></span><span class="flag"><svg class="ic f-med"><use href="#i-flag"/></svg></span><span class="ci-t">Revise orbits</span></div>
+                  <div class="ci done"><span class="box"><span class="fill"><svg class="ic"><use href="#i-check"/></svg></span></span><span class="flag"><svg class="ic f-none"><use href="#i-flag"/></svg></span><span class="ci-t">Past paper 2025</span></div>
+                  <div class="ci ci4"><span class="box"><span class="fill"><svg class="ic"><use href="#i-check"/></svg></span></span><span class="flag"><svg class="ic f-none"><use href="#i-flag"/></svg><svg class="ic f-high"><use href="#i-flag"/></svg></span><span class="ci-t">Practice questions</span></div>
+                  <div class="ci ci5"><span class="box"><span class="fill"><svg class="ic"><use href="#i-check"/></svg></span></span><span class="flag"><svg class="ic f-med"><use href="#i-flag"/></svg></span><span class="ci-t">Mock test</span></div>
+                </div>
+                <div class="blk blk-ex ex">
+                  <div class="ex-m"><span>December 2026</span><b class="t-dec">₹1,260 + $12</b><svg class="ic fold"><use href="#i-expand-more"/></svg></div>
+                  <div class="ex-d"><span>Today<svg class="ic"><use href="#i-drop"/></svg></span><em class="t-today">₹1,060 + $12</em><svg class="ic"><use href="#i-add"/></svg></div>
+                  <div class="ex-r"><span>Revision guide</span><span><b>₹</b>450</span></div>
+                  <div class="ex-r"><span>Lab coat</span><span><b>₹</b>610</span></div>
+                  <div class="ex-r"><span>Mock test fee</span><span><b>$</b>12</span></div>
+                  <div class="ex-d"><span>Sat 5 Dec<svg class="ic"><use href="#i-drop"/></svg></span><em>₹200</em><svg class="ic"><use href="#i-add"/></svg></div>
+                  <div class="ex-r"><span>Bus pass</span><span><b>₹</b>200</span></div>
+                  <div class="ex-m ex-novh"><span>November 2026</span><b>₹1,850</b><svg class="ic fold nov-ic"><use href="#i-expand-more"/></svg></div>
+                  <div class="ex-nov">
+                    <div class="ex-d"><span>Tue 18 Nov<svg class="ic"><use href="#i-drop"/></svg></span><em>₹1,850</em><svg class="ic"><use href="#i-add"/></svg></div>
+                    <div class="ex-r"><span>Calculator</span><span><b>₹</b>1,250</span></div>
+                    <div class="ex-r"><span>Notebooks</span><span><b>₹</b>600</span></div>
+                  </div>
+                  <div class="ex-tot"><span>Total</span><b class="t-all">₹3,110 + $12</b></div>
+                </div>
+                <div class="blk blk-sk">
+                  <div class="sk-tools">
+                    <span class="tool-pen"><i class="press"></i><svg class="ic"><use href="#i-edit"/></svg></span>
+                    <span class="tool-hl"><i class="press"></i><svg class="ic"><use href="#i-highlight"/></svg></span>
+                    <span class="tool-er"><i class="press"></i><svg class="ic"><use href="#i-eraser"/></svg></span>
+                  </div>
+                  <div class="sk-c">
+                    <svg viewBox="0 0 304 170">
+                      <defs><mask id="m-erase" maskUnits="userSpaceOnUse"><rect width="304" height="170" fill="#fff"/><path class="er-trail" pathLength="1" d="M190 40H300" stroke="#000" stroke-width="30"/></mask></defs>
+                      <path class="sk-hl" pathLength="1" d="M40 142H128" stroke="#FFD54F" stroke-opacity=".55" stroke-width="16"/>
+                      <g stroke="currentColor" stroke-width="2.6">
+                        <path class="sk1" pathLength="1" d="M28 92c4-28 72-40 132-38s118 14 118 36-60 36-128 36S24 116 28 92z"/>
+                        <path class="sk2" pathLength="1" d="M152 90c0-13 10-22 22-22s22 9 22 22-10 22-22 22-22-9-22-22z"/>
+                        <path class="sk3" pathLength="1" d="M262 70c4 0 8 4 8 8s-4 8-8 8-8-4-8-8 4-8 8-8z"/>
+                        <path class="sk4" pathLength="1" d="M204 42l16-12 16 14 16-12 16 14 16-12" mask="url(#m-erase)"/>
+                      </g>
+                      <text class="sk-label" x="44" y="148" fill="currentColor" font-size="17" font-style="italic">gravity</text>
+                    </svg>
+                    <i class="eraser"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kbw">
+              <div class="fbar">
+                <span class="fc fc-b"><i class="on"></i><b>B</b></span><span class="fc fc-i"><i class="on"></i><em>I</em></span><span class="fc"><u>U</u></span><span class="fc"><s>S</s></span>
+                <span class="fc" style="font-family:monospace">&lt;/&gt;</span><span class="fc fc-hl"><i class="on"></i><svg class="ic"><use href="#i-highlight"/></svg></span>
+                <span class="fc">x²</span><span class="fc">x₂</span><span class="fc"><svg class="ic"><use href="#i-bullets"/></svg></span><span class="fc"><svg class="ic"><use href="#i-numbered"/></svg></span>
+              </div>
+              <div class="kb">
+                <div class="sug"><span class="inc"><svg><use href="#i-incognito"/></svg></span><span>the</span><span>Gravity</span><span>and</span></div>
+                <div class="kr"><i>q</i><i>w</i><i>e</i><i>r</i><i>t</i><i>y</i><i>u</i><i>i</i><i>o</i><i>p</i></div>
+                <div class="kr"><i>a</i><i>s</i><i>d</i><i>f</i><i>g</i><i>h</i><i>j</i><i>k</i><i>l</i></div>
+                <div class="kr"><i class="w">⇧</i><i>z</i><i>x</i><i>c</i><i>v</i><i>b</i><i>n</i><i>m</i><i class="w"><svg class="ic" style="width:20px;height:20px"><use href="#i-backspace"/></svg></i></div>
+                <div class="kr"><i class="w">?123</i><i>,</i><i class="sp"></i><i>.</i><i class="w">↵</i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lockpad">
+            <svg class="padlock" viewBox="0 0 52 60"><path class="shackle" d="M14 28V18a12 12 0 0 1 24 0v10"/><rect x="4" y="26" width="44" height="32" rx="7"/><circle cx="26" cy="42" r="4.5"/></svg>
+            <h4>Lock this note</h4>
+            <p>Choose a 6-digit PIN</p>
+            <div class="pins"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+            <div class="keys">
+              <span><i class="press"></i><b>1</b></span><span><i class="press"></i><b>2</b></span><span><i class="press"></i><b>3</b></span>
+              <span><i class="press"></i><b>4</b></span><span><i class="press"></i><b>5</b></span><span><i class="press"></i><b>6</b></span>
+              <span><i class="press"></i><b>7</b></span><span><i class="press"></i><b>8</b></span><span><i class="press"></i><b>9</b></span>
+              <span></span><span><i class="press"></i><b>0</b></span><span><svg class="ic"><use href="#i-backspace"/></svg></span>
+            </div>
+          </div>
+
+          <div class="net"><i class="dot-out dot-a"></i><i class="dot-out dot-b"></i><i class="wall"></i>
+            <span class="noinet"><svg class="ic"><use href="#i-wifi-off"/></svg>No Internet permission</span></div>
+          <div class="gbar"></div>
+        </div>
+      </div>
+      <div class="fly fly-photo" aria-hidden="true"><div class="fly-card"><svg class="fly-thumb"><use href="#art-orbit"/></svg><span>orbit.jpg<small>Photo</small></span></div></div>
+      <div class="fly fly-pdf"><button class="fly-card" type="button" tabindex="-1" aria-label="Add the sample PDF to the note"><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg><span>Chapter 7.pdf<small>Drag into the note</small></span></button></div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step" style="--r:2"><span class="num">01 · Write</span><h2>Write it your way.</h2>
+      <p>Bold, italic, underline, highlight and lists, right above the keyboard. The app asks your keyboard not to learn what you type.</p></div>
+    <div class="step" style="--r:3"><span class="num">02 · Maths</span><h2>Maths that looks like maths.</h2>
+      <p>In a Study Sheet, write <code>$F = GM/R^2$</code> and it's drawn as a fraction. <code>H_2O</code> becomes H₂O. Add a subject, an exam date and a reminder to revise.</p></div>
+    <div class="step" style="--r:4"><span class="num">03 · Files</span><h2>Photos and PDFs, inside the note.</h2>
+      <p>Read a PDF and mark it up with a pen. When you add a JPEG photo, its GPS location is removed.</p>
+      <p class="drag-hint">Try it: drag the PDF into the phone.</p></div>
+    <div class="step" style="--r:5"><span class="num">04 · Checklists</span><h2>Tick it off.</h2>
+      <p>Checklists with high, medium and low priority. A Study Sheet counts what's done and turns green when it's all ticked.</p></div>
+    <div class="step" style="--r:6"><span class="num">05 · Expenses</span><h2>Know where the money went.</h2>
+      <p>Totals by day and by month, your own sections and more than one currency. Fold a month away when you're done with it.</p></div>
+    <div class="step" style="--r:7"><span class="num">06 · Sketch</span><h2>Sketch it out.</h2>
+      <p>Pen, highlighter and eraser. It works with the S Pen too.</p></div>
+    <div class="step" style="--r:8"><span class="num">07 · Lock</span><h2>Lock one note, or the whole app.</h2>
+      <p>App Lock with a PIN or your fingerprint, and a separate lock for any single note. While App Lock is on, screenshots are blocked.</p></div>
+    <div class="step" style="--r:9"><span class="num">08 · Offline</span><h2>It can't go online.</h2>
+      <p>IncogNotes doesn't have Android's Internet permission, so it can't send your notes anywhere by itself. They leave your phone only when you send them, for example by sharing a note or saving a backup.</p></div>
+  </div>
+
+  <div class="ctrl" data-playing="false">
+    <button class="icon-btn prev" type="button" aria-label="Previous scene"><svg class="ic" aria-hidden="true"><use href="#i-arrow-back"/></svg></button>
+    <div class="dots">
+      <button class="dot" type="button" aria-label="Scene 1: Write"></button><button class="dot" type="button" aria-label="Scene 2: Maths"></button>
+      <button class="dot" type="button" aria-label="Scene 3: Files"></button><button class="dot" type="button" aria-label="Scene 4: Checklists"></button>
+      <button class="dot" type="button" aria-label="Scene 5: Expenses"></button><button class="dot" type="button" aria-label="Scene 6: Sketch"></button>
+      <button class="dot" type="button" aria-label="Scene 7: Lock"></button><button class="dot" type="button" aria-label="Scene 8: Offline"></button>
+    </div>
+    <button class="icon-btn next" type="button" aria-label="Next scene"><svg class="ic" aria-hidden="true"><use href="#i-arrow-forward"/></svg></button>
+    <button class="icon-btn playpause" type="button" aria-label="Play"><svg class="ic i-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="ic i-pause" aria-hidden="true"><use href="#i-pause"/></svg></button>
+  </div>
+</section>
+
+<section class="sec" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">And the rest</span>
+      <h2>Everything a notes app should do. Offline.</h2>
+      <p class="lead">The small things that make it easy to live with.</p>
+    </div>
+    <div class="grid8">
+      <article class="feat feat-wide"><div class="art a-sketch">
+          <div class="sk-bar" role="group" aria-label="Sketch tools">
+            <button type="button" data-tool="pen" aria-pressed="true" aria-label="Pen"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+            <button type="button" data-tool="hl" aria-pressed="false" aria-label="Highlighter"><svg class="ic" aria-hidden="true"><use href="#i-highlight"/></svg></button>
+            <button type="button" data-tool="er" aria-pressed="false" aria-label="Eraser"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg></button>
+            <button type="button" class="sk-clear" data-clear>Clear</button>
+          </div>
+          <canvas class="base" aria-label="Sketch pad. Draw here with a mouse or a finger."></canvas><canvas class="live" aria-hidden="true"></canvas>
+          <span class="sk-hint" aria-hidden="true">Draw here</span>
+        </div>
+        <h3>Sketch it out</h3><p>Pen, highlighter and eraser, like in the app. Try them here. In the app the S Pen works too.</p></article>
+      <article class="feat feat-wide"><div class="art a-math">
+          <label for="math-in">Type, with maths between dollar signs:</label>
+          <input id="math-in" class="math-in" value="Gravity: $F = GM/R^2$ and water: $H_2O$" spellcheck="false" autocomplete="off" maxlength="90">
+          <p class="math-out" aria-live="polite"></p>
+          <div class="math-eg" role="group" aria-label="Examples"><button type="button">$E = mc^2$</button><button type="button">$v = d/t$</button><button type="button">$H_2SO_4$</button><button type="button">$\alpha + \beta = 90°$</button></div>
+        </div>
+        <h3>Maths, drawn as you type</h3><p>In a Study Sheet, <code>/</code> makes a fraction, <code>^</code> raises and <code>_</code> lowers. Try it: this is a small copy of the app's maths.</p></article>
+      <article class="feat"><div class="art a-chips" aria-hidden="true"><div class="crow"><span class="mchip on">All Notes</span><span class="mchip mv"><svg class="ic"><use href="#i-archive"/></svg>Archived</span><span class="mchip mv">Study</span><span class="mchip mv">Home</span><span class="mchip mv">Work</span><span class="mchip mv">Trips</span></div><p class="chint">Try it: drag a chip.</p></div>
+        <h3>Folders and chips</h3><p>Sort notes into folders. Hold a chip and drag it to change the order. All Notes always stays first.</p></article>
+      <article class="feat"><div class="art a-widget"><div class="wg" role="group" aria-label="Sample checklist widget"><b>Today</b>
+          <label><input type="checkbox" checked><i class="bx"></i><span>Read chapter 7</span></label>
+          <label><input type="checkbox" checked><i class="bx"></i><span>Past paper</span></label>
+          <label><input type="checkbox"><i class="bx"></i><span>Mock test</span></label></div></div>
+        <h3>Widgets</h3><p>Put a note, a checklist or an expense list on your home screen. Tick this one.</p></article>
+      <article class="feat"><div class="art a-voice" aria-hidden="true"><span class="play"><svg class="ic"><use href="#i-play"/></svg></span><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>0:42</small></div>
+        <h3>Voice memos</h3><p>Record a memo inside a note. It stays on your phone and is encrypted when you stop recording.</p></article>
+      <article class="feat"><div class="art a-backup">
+          <!-- The app's own switch, word for word (SettingsScreen.kt). Flip it: a new backup lands in the folder. -->
+          <label class="sw-row"><input type="checkbox" role="switch"><span class="track"></span><span><b>Auto-Backup to a Folder</b><small>Backs up when you open or close the app. Keeps the last 5.</small></span></label>
+          <div class="path" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg>IncogNotes › Backups</div>
+          <div class="bfile" aria-hidden="true"><svg class="ic"><use href="#i-lock"/></svg><span class="old">Backup, 30 Nov 2026<small>Encrypted with your password</small></span><span class="new">Backup, just now<small>Encrypted with your password</small></span></div>
+          <div class="bar" aria-hidden="true"><i></i></div></div>
+        <h3>Encrypted backups</h3><p>Protected by a password you choose. Back up automatically to a folder you pick, and restore after a reinstall.</p></article>
+      <article class="feat"><div class="art a-trash" aria-hidden="true"><span class="mini"></span><span class="bin"><svg class="ic"><use href="#i-delete"/></svg></span><span class="days">Kept for 30 days</span></div>
+        <h3>Trash</h3><p>Deleted a note by mistake? It waits in the Trash for 30 days.</p></article>
+      <article class="feat"><div class="art a-merge" aria-hidden="true"><span class="mini m1"></span><span class="mini m2"></span><div class="snack"><span>2 notes merged</span><b>Undo</b></div></div>
+        <h3>Merge, with Undo</h3><p>Combine notes into one. Changed your mind? Tap Undo.</p></article>
+      <article class="feat"><div class="art a-share" aria-hidden="true"><div class="dlg"><b>Share as</b>
+          <p><span>IncogNotes file</span><small>Opens as a note in IncogNotes.</small></p>
+          <p class="pick"><span>PDF file</span><small>Just a normal PDF of this note.</small></p>
+          <p><span>Plain text</span><small>Just the text, nothing else.</small></p></div></div>
+        <h3>Share your way</h3><p>As a file for a friend who uses IncogNotes, a PDF or plain text. A PDF shows the title, date, time and page numbers you choose in Settings.</p></article>
+      <article class="feat"><div class="art a-csv" aria-hidden="true"><pre>Item,Amount
+Notebooks,240
+Pens,60
+Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Notebooks</td><td>240</td></tr><tr><td>Pens</td><td>60</td></tr><tr><td>Calculator</td><td>1250</td></tr></table></div>
+        <h3>CSV as a table</h3><p>Open a CSV file and it becomes a table. An expense list can import one too.</p></article>
+    </div>
+    <p class="also">Also: pins, archive, search, tables, formula blocks, citations and S Pen support.</p>
+  </div>
+</section>
+
+<section class="sec" id="uses">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ways you can use it</span>
+      <h2>Simple as a notepad. Far more than notes.</h2>
+      <p class="lead">Everything in it is encrypted, any note can have its own lock, and any note can become a PDF. That makes it good for a lot more than notes.</p>
+    </div>
+    <div class="uses">
+      <article class="feat use-vault">
+        <div class="art a-vault" aria-hidden="true">
+          <div class="gal"><i></i><i></i><i></i><span>Gallery</span></div>
+          <svg class="ic go"><use href="#i-arrow-forward"/></svg>
+          <div class="vnote"><b>Photos</b><span class="vthumbs"><i></i><i></i><i></i></span><svg class="ic vlock"><use href="#i-lock"/></svg></div>
+        </div>
+        <div>
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg>A private photo vault</h3>
+          <p>Add photos to a note and lock it. The app keeps its own encrypted copy, so you can delete them from your gallery. Screenshots are blocked while a locked note is open.</p>
+          <p class="warn"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Before you delete them from your gallery, make a backup. Uninstalling the app deletes what's in it, and nobody can recover a lost PIN.</span></p>
+        </div>
+      </article>
+      <article class="feat use-pdf">
+        <div>
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-pdf"/></svg>Make PDFs, no other app needed</h3>
+          <p>Paste text, add photos and PDFs, then Share Note and pick PDF file. You get one PDF with every page, made on your phone. No Word, no converter website, nothing uploaded.</p>
+          <p>Choose what it shows in Settings, under PDF Export. Try the switches.</p>
+        </div>
+        <!-- The app's PDF Export switches, word for word (SettingsScreen.kt), on a small copy of the PDF it makes (PdfExporter.kt). -->
+        <div class="pdfm hi">
+          <div class="pdf-set" role="group" aria-label="PDF Export settings">
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="app" checked><span class="track"></span><span><b>IncogNotes Name</b><small>Show IncogNotes at the bottom of each page</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="num" checked><span class="track"></span><span><b>Page Numbers</b><small>Show page numbers at the bottom</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="title" checked><span class="track"></span><span><b>Note Name</b><small>Show title and subject. Off: file is Untitled Note</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="date" checked><span class="track"></span><span><b>Date</b><small>Show the date of the last edit</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="time" checked><span class="track"></span><span><b>Time</b><small>Show the time of the last edit</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="pdf" checked><span class="track"></span><span><b>Attached PDF Name</b><small>Show the file name above attached PDF pages</small></span></label>
+            <label class="sw-row"><input type="checkbox" role="switch" data-part="hi" checked><span class="track"></span><span><b>High Resolution</b><small>Sharper photos and pages. Bigger file</small></span></label>
+          </div>
+          <div class="pdf-out" aria-hidden="true">
+            <span class="p-file"><svg class="ic"><use href="#i-pdf"/></svg><span>Trip to Goa.pdf</span></span>
+            <div class="pages">
+              <div class="ppage">
+                <div class="p-head"><b class="p-title">Trip to Goa</b><small class="p-meta">Updated: Dec 07, 2026 - 06:26 PM</small></div>
+                <i class="ln"></i><i class="ln"></i><i class="ln s"></i><i class="ln"></i><i class="ln s"></i><i class="ln"></i><i class="ln s"></i>
+                <small class="p-foot f1">IncogNotes - Page 1</small>
+              </div>
+              <div class="ppage pic">
+                <div class="strip"><small class="p-label">Attached: tickets.pdf (Page 1/1)</small><small class="p-foot f2">IncogNotes - Page 2</small></div>
+                <div class="ticket"><b>BOARDING PASS</b><span>MUMBAI → GOA</span><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Send photos privately</h3>
+        <p>Put photos in a note, lock it with a password, then Share Note and pick IncogNotes file. It stays locked on the way. Your friend opens it in IncogNotes with the password and can save the photos to their phone.</p>
+        <p class="warn"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Tell them the password another way, like on a call. A note locked with a PIN can't be sent locked: change it to a password first.</span></p></article>
+      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-description"/></svg>Tickets and documents</h3>
+        <p>Keep PDFs like tickets, certificates and prescriptions in a locked note. Read them and mark them up inside the app.</p></article>
+      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-menu-book"/></svg>A diary with a lock</h3>
+        <p>Write every day in a note only you can open. Lock the whole app with a PIN or your fingerprint, and this one note too.</p></article>
+      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Surprise planning</h3>
+        <p>Gift lists and party plans stay behind their own lock, even when someone borrows your phone.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="exams">
+  <div class="wrap exam">
+    <div class="sec-head">
+      <span class="eyebrow">For students</span>
+      <h2>Made for exam season.</h2>
+      <p class="lead">A Study Sheet is a note built for revision.</p>
+      <ul class="elist">
+        <li><b>Subject and exam date</b> at the top of the sheet</li>
+        <li><b>A reminder</b> for when you want to revise</li>
+        <li><b>A checklist of subtopics</b> with a progress chip</li>
+        <li><b>Maths drawn as you type</b>: fractions, powers, Greek letters</li>
+        <li><b>Past papers as PDFs</b> you can read and mark up</li>
+        <li><b>Share it as a PDF</b> with your study group</li>
+      </ul>
+    </div>
+    <!-- Ticking every subtopic turns the progress chip green, as in the app. -->
+    <div class="study">
+      <b class="sh-t">Chemistry revision</b>
+      <div class="st-chips">
+        <span><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg>Chemistry</span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>22 Mar 2027</span>
+        <span><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Mon, 15 Mar, 7:00 PM</span>
+        <span class="st-prog"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg><output>2/4</output></span>
+      </div>
+      <p class="sh-txt">Chemistry is hard, we all know that. At least the notes are easy now.</p>
+      <div class="sh-list" role="group" aria-label="Subtopics">
+        <label><input type="checkbox" checked><i class="bx"></i><span>Mole concept</span></label>
+        <label><input type="checkbox" checked><i class="bx"></i><span>Chemical bonding</span></label>
+        <label><input type="checkbox"><i class="bx"></i><span>Previous year questions</span></label>
+        <label><input type="checkbox"><i class="bx"></i><span>Revision</span></label>
+      </div>
+      <p class="chint">Try it: tick the last two.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="privacy">
+  <div class="wrap priv">
+    <div class="sec-head">
+      <span class="eyebrow">Privacy</span>
+      <h2>Nothing leaves unless you send it.</h2>
+      <p class="lead">No server, no account and no Internet permission. Here is what that means.</p>
+      <a class="textlink" href="privacy/">Read the privacy policy<svg class="ic" aria-hidden="true"><use href="#i-arrow-forward"/></svg></a>
+    </div>
+    <div>
+      <ul class="plist">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg><div><b>No Internet permission</b><span>The app can't send your notes anywhere by itself.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-no-eye"/></svg><div><b>No account, no ads, no tracking</b><span>No analytics either. Nothing is collected, and nothing is sold.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Encrypted on your phone</b><span>Notes are kept in an encrypted database (SQLCipher, AES-256). Photos, sketches, PDFs and finished voice memos are encrypted too (AES-256-GCM). The key is protected by Android Keystore.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg><div><b>App Lock and note locks</b><span>Lock the app with a PIN or your fingerprint, and lock any single note on its own. Screenshots are blocked while App Lock is on.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><div><b>Your keyboard is asked not to learn</b><span>The app asks the keyboard not to learn what you type. Gboard shows its incognito sign.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-location-off"/></svg><div><b>Photo locations removed</b><span>When you add a JPEG photo, its GPS location is removed.</span></div></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg><div><b>Backups only your password opens</b><span>Encrypted with a password you set. Automatic backups go to a folder you pick.</span></div></li>
+      </ul>
+      <div class="keys-note">
+        <b><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>A note on passwords</b>
+        <p>Nobody but you holds your keys. If you forget your PIN and recovery answer, or your backup password, your notes can't be recovered. Keep a backup, and keep your password safe.</p>
+      </div>
+    </div>
+  </div>
+  <!-- No app is named: a wrong fact about someone else's app is worse than no comparison. -->
+  <div class="wrap vs-wrap">
+    <h3>How it differs from a cloud notes app</h3>
+    <p class="lead">You decide when your notes leave your phone, and who gets them.</p>
+    <table class="vs">
+      <thead><tr><td></td><th scope="col">A typical cloud notes app</th><th scope="col">IncogNotes</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Account</th><td>Usually needed</td><td>None</td></tr>
+        <tr><th scope="row">Your notes are kept</th><td>On their servers and your phone</td><td>Only on your phone</td></tr>
+        <tr><th scope="row">Your notes leave your phone</th><td>Every time it syncs</td><td>Only when you send them, to whoever you pick</td></tr>
+        <tr><th scope="row">Backups</th><td>Kept in their cloud</td><td>Where you choose, locked with your password</td></tr>
+        <tr><th scope="row">Internet permission</th><td>Yes</td><td>No</td></tr>
+        <tr><th scope="row">Ads and analytics</th><td>Often</td><td>None</td></tr>
+        <tr><th scope="row">Sync between phones</th><td>Yes</td><td>No. Move notes with one backup file</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="faq">
+  <div class="wrap faq">
+    <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Questions</h2></div>
+    <details><summary>When can I get IncogNotes?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>It's coming to Google Play. First it goes through a closed test. Become a tester to get it before everyone else.</p></details>
+    <details><summary>Is it free?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Yes. IncogNotes is free, with no ads.</p></details>
+    <details><summary>How do I become a tester?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Tap Become a tester and send the email from the Google account you use on Google Play. I'll add you to the test and send you the link to install it. Google asks testers to stay in the test for 14 days.</p></details>
+    <details><summary>Which phones does it work on?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Android phones with Android 7.0 or newer.</p></details>
+    <details><summary>Does it work without the Internet?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Yes. It never uses the Internet: it doesn't have Android's Internet permission.</p></details>
+    <details><summary>Can I sync my notes between devices?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>No. There's no account and no server, so there's nothing to sync through. To move your notes to another phone, use one backup file.</p></details>
+    <details><summary>What if I forget my PIN or backup password?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Your notes can't be recovered, by anyone. If you lose your App Lock PIN and its recovery answer, the notes on your phone can't be opened. If you lose your backup password, your backups can't be opened. Keep a backup, and keep your password safe.</p></details>
+    <details><summary>Why does it ask for the microphone?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>Only to record a Voice Memo after you tap record. The recording stays in the app. Notifications are for Study Sheet reminders.</p></details>
+    <details><summary>Is there an iPhone version?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
+      <p>No. IncogNotes is for Android.</p></details>
+  </div>
+</section>
+
+<section class="sec join" id="join">
+  <div class="wrap">
+    <h2>Help IncogNotes reach Google Play.</h2>
+    <p class="lead">Before a new app can launch, Google Play asks for at least 12 testers who stay for 14 days. You need an Android phone and a Google account.</p>
+    <a class="btn" href="#join" data-tester><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Become a tester</a>
+    <p class="soon">Coming to Google Play</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="./">Incog<span>Notes</span></a>
+    <a href="privacy/">Privacy policy</a>
+    <a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>
+    <span>Made by Tirth Kapadia</span>
+  </div>
+</footer>
+
+<dialog class="sheet-dlg" id="themes" aria-labelledby="dlg-h">
+  <div class="in">
+    <h2 id="dlg-h">Pick your theme.</h2>
+    <p>The app's 13 themes, each light and dark. The whole site changes with it.</p>
+    <div class="picker" data-picker role="group" aria-label="Themes"></div>
+    <div class="pick-row">
+      <div class="seg" role="group" aria-label="Light or dark"><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
+      <span>or pull the lamp's cord</span>
+    </div>
+    <form method="dialog"><button class="btn">Done</button></form>
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncogNotes Privacy Policy</title>
+<meta name="description" content="How the IncogNotes app for Android handles your notes and your data.">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="robots" content="noindex"> <!-- testing only: remove at launch -->
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta property="og:title" content="IncogNotes Privacy Policy">
+<meta property="og:description" content="How the IncogNotes app for Android handles your notes and your data.">
+<meta property="og:image" content="https://incognotes.github.io/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>
+// Before first paint: the visitor's saved look (written by theme.js; Sophisticated light otherwise).
+(function (h) {
+  try {
+    var l = JSON.parse(localStorage.getItem('look')) || {};
+    h.dataset.theme = l.mode || 'light';
+    if (l.css) l.css.split(';').forEach(function (d) { var p = d.split(':'); h.style.setProperty(p[0], p[1]); });
+  } catch (e) {}
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="../"><img src="../img/icon.svg" alt="" width="34" height="34">Incog<span>Notes</span></a>
+  <button class="lamp" type="button" data-lamp aria-label="Turn the light off (dark theme)">
+    <span class="glow"></span>
+    <svg viewBox="0 0 64 96" aria-hidden="true"><g class="hang">
+      <path class="cord" d="M32 0V43"/><rect class="cap" x="28.5" y="41" width="7" height="5" rx="1.6"/>
+      <path class="shade" d="M16 63a16 16 0 0 1 32 0z"/><ellipse class="mouth" cx="32" cy="63" rx="16" ry="2.6"/>
+      <g class="pull"><path d="M42 62V85"/><circle class="bead" cx="42" cy="88" r="3.2"/></g>
+    </g></svg>
+  </button>
+  <a class="btn" href="../#join">Become a tester</a>
+</header>
+
+<main id="main" class="policy">
+<!-- The words below are the app's own policy (PrivacyPolicyScreen.kt), word for word. Change them in the app first. -->
+<h1>IncogNotes Privacy Policy</h1>
+<p class="date">Last updated: 2 December 2026</p>
+
+<p>IncogNotes is a notes app for Android, made by Tirth Kapadia, an independent developer. This policy
+explains what the app does with your data. It applies to the IncogNotes app and to nothing else.</p>
+
+<div class="summary">
+<ul>
+  <li><strong>Your notes stay on your phone.</strong> I never receive them.</li>
+  <li><strong>The app can't go online.</strong> It doesn't have Android's Internet permission, so it can't send your
+      notes, or anything else, anywhere by itself.</li>
+  <li><strong>No account, no ads, no analytics, no tracking.</strong></li>
+  <li><strong>I collect no data, and I sell none.</strong></li>
+  <li><strong>Your notes leave your phone only when you send them,</strong> for example by sharing a note, saving a
+      backup to a folder you choose or saving a photo to your phone.</li>
+</ul>
+</div>
+
+<h2>What the app keeps on your phone</h2>
+<p>Everything you put in the app is stored in the app's private storage on your phone:</p>
+<ul>
+  <li>your notes, checklists, tables, expense lists, formulas and Study Sheets</li>
+  <li>photos, sketches, PDFs and voice memos you add</li>
+  <li>your folders, reminders and app settings</li>
+</ul>
+<p>The app reads only what you give it. It sees a photo or a file only if you pick it or share it to the app. It has no
+permission to read your other files, your contacts or your location.</p>
+<p>When you add a photo, the app removes the place it was taken (its GPS location) from it. This works for JPEG, the
+kind phone cameras usually save. Some other kinds, such as HEIC, are kept as they are.</p>
+<p>Other details the camera saved with the photo, such as the date it was taken and the camera model, stay with it, also
+in copies you save or send.</p>
+
+<h2>What the app doesn't collect</h2>
+<p>No advertising ID, no device identifiers, no usage statistics, no location and no contacts. The app has no camera
+permission: it gets a photo only when you pick or share one. It sends no crash reports.</p>
+
+<h2>How your notes are protected</h2>
+<ul>
+  <li>Notes are kept in an encrypted database (SQLCipher, AES-256).</li>
+  <li>Photos, sketches, PDFs and finished voice memos are encrypted (AES-256-GCM).</li>
+  <li>The key is protected by your phone's Android Keystore. With App Lock on, it is also protected by your PIN.</li>
+  <li>With App Lock on, or while a locked note is open, the app blocks screenshots and hides its preview in the
+      recent-apps screen.</li>
+</ul>
+<p>No security is perfect. Anyone who has your PIN, or can unlock your phone and open the app while App Lock is off,
+can read your notes.</p>
+
+<h3>What isn't encrypted</h3>
+<p>Some things have to stay readable for the feature to work. They stay in the app's private storage unless you say
+otherwise:</p>
+<ul>
+  <li><strong>Home-screen widgets.</strong> If you put a note on a widget, a copy of its title and text is kept
+      unencrypted so your home screen can show it. A widget shows that text even with App Lock on. A note with its own
+      lock is never shown on a widget.</li>
+  <li><strong>Reminders.</strong> A Study Sheet's reminder time and the text of its notification are kept unencrypted,
+      so the reminder can ring while the app is locked. With App Lock on, or for a locked sheet, the notification
+      doesn't show the sheet's title.</li>
+  <li><strong>App settings,</strong> such as your theme.</li>
+  <li><strong>Temporary files.</strong> A voice memo is encrypted when you stop recording, not while it records. A
+      photo you add is unencrypted for a moment while its location is removed. A file made for sharing, such as a PDF, stays in the app's private storage until you next open the app at least
+      an hour later, and is then deleted.</li>
+</ul>
+
+<h2>What the app can access</h2>
+<table>
+  <tr><th>Access</th><th>Why</th></tr>
+  <tr><td>Microphone</td><td>Only to record a Voice Memo after you tap record. Android shows a notification for as long
+      as it records, and recording carries on if the screen turns off. The recording stays in the app.</td></tr>
+  <tr><td>Notifications</td><td>For Study Sheet reminders and the recording notification.</td></tr>
+  <tr><td>Alarms &amp; reminders</td><td>So a reminder rings on time. If you don't allow it, a reminder can be up to an
+      hour late.</td></tr>
+  <tr><td>Run at startup</td><td>To set your reminders again after your phone restarts.</td></tr>
+  <tr><td>Fingerprint</td><td>Only if you turn on fingerprint unlock. Android checks your fingerprint and tells the app
+      yes or no. The app never sees your fingerprint.</td></tr>
+  <tr><td>Network state, wake lock</td><td>Added by a standard Android library that home-screen widgets rely on. Neither
+      one lets the app go online.</td></tr>
+</table>
+<p>You can review or turn off these permissions in your phone's settings. The feature that needs one stops working
+without it.</p>
+
+<h2>When your data leaves the app</h2>
+<p>Only when you choose to. In each case, the place you send it follows its own privacy policy.</p>
+<ul>
+  <li><strong>Sharing a note.</strong> You can share a note as text, as a PDF or as a file for another IncogNotes user,
+      to any app you pick. Several notes, or a whole folder, can go together in one such file; notes with their own lock
+      are left out of it. These are not encrypted, except a note with its own lock sent to another IncogNotes user, which
+      is encrypted with that note's password. A note locked with a 6-digit PIN can't be sent that way: a PIN is too short
+      to protect a file. A PDF made by the app shows the title, date, time and page numbers you choose in Settings, under
+      PDF Export. Its file properties name IncogNotes as the app that made it.</li>
+  <li><strong>Backups.</strong> A backup is an encrypted file protected by a password you set. You can save it through
+      your phone's share screen, or have the app write it automatically into a folder called Backups, inside a folder you
+      pick. The app can reach only that folder. The first time, Android's own screen suggests a folder called IncogNotes at
+      the top of your phone's storage, which you make by tapping Save. If that folder syncs to a cloud service, the
+      encrypted backup goes there too.</li>
+  <li><strong>Saving to your phone.</strong> You can save a photo, sketch or attached PDF out of a note. It goes into the
+      folder you picked, in Photos, Sketches or PDFs. These copies are not encrypted: your Gallery and other apps can see
+      them. Uninstalling the app doesn't remove them.</li>
+  <li><strong>Restoring after a reinstall.</strong> When the app has no notes, it checks whether that IncogNotes folder is
+      on your phone and offers to restore from it. It can't read the folder until you pick it.</li>
+  <li><strong>Voice typing.</strong> If you use voice typing, the app hands over to your phone's speech recognition app,
+      such as Google's. The app asks it to work offline, on your phone. If it can't, that app may send your voice to its
+      own servers. IncogNotes receives only the text.
+      Voice Memos are different: they are recorded by IncogNotes and stay on your phone.</li>
+</ul>
+<p>Android's own backup and phone-to-phone copy are turned off for this app, so Android doesn't copy your notes off your
+phone.</p>
+<p>Your keyboard and other apps on your phone are separate from IncogNotes and work under their own terms.</p>
+
+<h2>What I receive</h2>
+<ul>
+  <li><strong>From the app: nothing.</strong> It has no analytics, crash reporting, advertising or tracking code. Its
+      error logs stay on your phone.</li>
+  <li><strong>From Google Play:</strong> Google shows developers totals such as install numbers, and crash reports from
+      people who agreed to share them with Google. These don't include your notes. Google Play's own data handling is
+      covered by Google's privacy policy.</li>
+  <li><strong>If you email me:</strong> I receive your email address and what you write. I use them only to reply, and I
+      delete them once they're no longer needed. If you attach a backup or a screenshot, that's your choice.</li>
+</ul>
+
+<h2>How long your data is kept, and how to delete it</h2>
+<ul>
+  <li>Your notes stay on your phone until you delete them.</li>
+  <li>A note you delete goes to the Trash. It is deleted for good after 30 days, or sooner if you delete it there.</li>
+  <li>Uninstalling the app removes everything in its private storage.</li>
+  <li><strong>Backups, and photos, sketches and PDFs you saved to your phone, are not removed by uninstalling.</strong>
+      They stay in the folder you chose until you delete them yourself.</li>
+  <li>Anything you shared stays wherever you sent it.</li>
+</ul>
+<p>I hold none of your notes, so there is nothing for me to delete or give you. You don't need an account, and there is
+none to close.</p>
+
+<h2>If you forget a password</h2>
+<p>I can't recover your notes, your PIN or your backup password, because I never have them. If you lose your App Lock PIN
+and its recovery answer, the notes on your phone can't be opened. If you lose your backup password, your backups can't
+be opened.</p>
+
+<h2>Your rights</h2>
+<p>Depending on where you live, privacy laws such as the EU's GDPR, India's Digital Personal Data Protection Act or
+California's CCPA give you the right to see, correct and delete personal data held about you. I hold none from the app.
+If you've emailed me, you can ask what I have and ask me to delete it, and I'll do so.</p>
+
+<h2>Children</h2>
+<p>IncogNotes isn't designed for children under 13. The app collects no data from anyone, whatever their age.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, I'll publish the new version here with a new date. If the app ever needs to collect data, this
+policy and the app's Google Play listing will say so first.</p>
+
+<h2>Contact</h2>
+<p>For questions about this policy or about your privacy, email
+<a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="../">Incog<span>Notes</span></a>
+    <a href="../">Home</a>
+    <a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>
+    <span>Made by Tirth Kapadia</span>
+  </div>
+</footer>
+</body>
+</html>

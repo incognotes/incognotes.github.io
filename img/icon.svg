@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72">
+<!-- The app's launcher icon (res/drawable/ic_launcher_foreground.xml on black), cut to the 72 units a launcher shows. -->
+<defs>
+<linearGradient id="c" x1="54" y1="33" x2="54" y2="86" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F5D26B" stop-opacity=".11"/><stop offset="1" stop-color="#F5D26B" stop-opacity="0"/></linearGradient>
+<radialGradient id="g" cx="54" cy="58" r="33" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".26"/><stop offset=".6" stop-color="#FFE9A8" stop-opacity=".1"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="18" y="18" width="72" height="72" rx="16"/>
+<!-- Three cones, not one path: each faint layer adds to the ones under it. -->
+<path fill="url(#c)" d="M45 33h18l15 53H30z"/><path fill="url(#c)" d="M43.5 33h21L81 86H27z"/><path fill="url(#c)" d="M42 33h24l18 53H24z"/>
+<g transform="rotate(5 54 60.5)">
+<rect x="35" y="39.5" width="38" height="42" rx="4" fill="#A78BFA"/>
+<rect x="37.6" y="42.1" width="32.8" height="36.8" rx="3" fill="#fff"/>
+<g fill="none" stroke-linecap="round">
+<path stroke="#000" stroke-width="4.8" d="M30.5 48.5h13m-13 8.5h13m-13 8.5h13m-13 8.5h13"/>
+<path stroke="#DDD6FE" stroke-width="2.7" d="M30.5 48.5h13m-13 8.5h13m-13 8.5h13m-13 8.5h13"/>
+<path stroke="#7C3AED" stroke-width="3.2" d="M49.5 49H61"/>
+<path stroke="#CBD2DD" stroke-width="2.6" d="M49.5 57.5h17m-17 8h17m-17 8h9"/>
+</g>
+</g>
+<circle cx="54" cy="58" r="33" fill="url(#g)"/>
+<path stroke="#CDBB8A" stroke-width="1.8" d="M54 0v19"/>
+<rect x="50.5" y="18.4" width="7" height="3.6" rx="1.4" fill="#CDBB8A"/>
+<path fill="#F2D064" d="M42.5 33a11.5 11.5 0 0 1 23 0z"/>
+<ellipse cx="54" cy="33" rx="11.5" ry="1.9" fill="#F8EBB8"/>
+</svg>
