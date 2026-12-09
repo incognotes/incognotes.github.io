@@ -387,84 +387,12 @@
 <section class="sec" id="features">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">And the rest</span>
-      <h2>Everything a notes app should do. Offline.</h2>
-      <p class="lead">The small things that make it easy to live with.</p>
+      <span class="eyebrow">Standouts</span>
+      <h2>Made to show off.</h2>
+      <p class="lead">Lock your photos away, turn a note into a PDF, sketch and write maths. All inside a note.</p>
     </div>
-    <div class="grid8">
-      <article class="feat feat-wide"><div class="art a-sketch">
-          <div class="sk-bar" role="group" aria-label="Sketch tools">
-            <button type="button" data-tool="pen" aria-pressed="true" aria-label="Pen"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
-            <button type="button" data-tool="hl" aria-pressed="false" aria-label="Highlighter"><svg class="ic" aria-hidden="true"><use href="#i-highlight"/></svg></button>
-            <button type="button" data-tool="er" aria-pressed="false" aria-label="Eraser"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg></button>
-            <button type="button" class="sk-clear" data-clear>Clear</button>
-          </div>
-          <canvas class="base" aria-label="Sketch pad. Draw here with a mouse or a finger."></canvas>
-          <span class="sk-hint" aria-hidden="true">Draw here</span>
-        </div>
-        <h3>Sketch it out</h3><p>Pen, highlighter and eraser, like in the app. Try them here. In the app the S Pen works too.</p></article>
-      <article class="feat feat-wide"><div class="art a-math">
-          <label for="math-in">Type, with maths between dollar signs:</label>
-          <input id="math-in" class="math-in" value="Gravity: $F = GM/R^2$ and water: $H_2O$" spellcheck="false" autocomplete="off" maxlength="90">
-          <p class="math-out" aria-live="polite"></p>
-          <div class="math-eg" role="group" aria-label="Examples"><button type="button">$E = mc^2$</button><button type="button">$v = d/t$</button><button type="button">$H_2SO_4$</button><button type="button">$\alpha + \beta = 90°$</button></div>
-        </div>
-        <h3>Maths, drawn as you type</h3><p>In a Study Sheet, <code>/</code> makes a fraction, <code>^</code> raises and <code>_</code> lowers. Try it: this is a small copy of the app's maths.</p></article>
-      <article class="feat feat-wide"><div class="art a-money">
-          <form class="mo-add" aria-label="Add an expense">
-            <input name="what" placeholder="Item" maxlength="28" autocomplete="off" aria-label="Item">
-            <input name="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" aria-label="Amount" required>
-            <select name="cur" aria-label="Currency"><option>₹</option><option>$</option><option>€</option><option>£</option></select>
-            <button>Add</button>
-          </form>
-          <ul class="mo-list" aria-live="polite"></ul>
-          <p class="mo-tot"></p>
-        </div>
-        <h3>Expenses, in any currency</h3><p>Give each amount its own currency, and see a total for each. In the app, totals also go by day and by month. Try it: add one.</p></article>
-      <article class="feat"><div class="art a-chips" aria-hidden="true"><div class="crow"><span class="mchip on">All Notes</span><span class="mchip mv"><svg class="ic"><use href="#i-archive"/></svg>Archived</span><span class="mchip mv">Study</span><span class="mchip mv">Home</span><span class="mchip mv">Work</span><span class="mchip mv">Trips</span></div><p class="chint">Try it: drag a chip.</p></div>
-        <h3>Folders and chips</h3><p>Sort notes into folders. Hold a chip and drag it to change the order. All Notes always stays first.</p></article>
-      <article class="feat"><div class="art a-widget"><div class="wg" role="group" aria-label="Sample checklist widget"><b>Today</b>
-          <label><input type="checkbox" checked><i class="bx"></i><span>Read chapter 7</span></label>
-          <label><input type="checkbox" checked><i class="bx"></i><span>Past paper</span></label>
-          <label><input type="checkbox"><i class="bx"></i><span>Mock test</span></label></div></div>
-        <h3>Widgets</h3><p>Put a note, a checklist or an expense list on your home screen. Tick this one.</p></article>
-      <article class="feat"><div class="art a-voice" aria-hidden="true"><span class="play"><svg class="ic"><use href="#i-play"/></svg></span><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>0:42</small></div>
-        <h3>Voice memos</h3><p>Record a memo inside a note. It stays on your phone and is encrypted when you stop recording.</p></article>
-      <article class="feat"><div class="art a-backup">
-          <!-- The app's own switch, word for word (SettingsScreen.kt). Flip it: a new backup lands in the folder. -->
-          <label class="sw-row"><input type="checkbox" role="switch"><span class="track"></span><span><b>Auto-Backup to a Folder</b><small>Backs up when you open or close the app. Keeps the last 5.</small></span></label>
-          <div class="path" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg>IncogNotes › Backups</div>
-          <div class="bfile" aria-hidden="true"><svg class="ic"><use href="#i-lock"/></svg><span class="old">Backup, 30 Nov 2026<small>Encrypted with your password</small></span><span class="new">Backup, just now<small>Encrypted with your password</small></span></div>
-          <div class="bar" aria-hidden="true"><i></i></div></div>
-        <h3>Encrypted backups</h3><p>Protected by a password you choose. Back up automatically to a folder you pick, and restore after a reinstall.</p></article>
-      <article class="feat"><div class="art a-trash" aria-hidden="true"><span class="mini"></span><span class="bin"><svg class="ic"><use href="#i-delete"/></svg></span><span class="days">Kept for 30 days</span></div>
-        <h3>Trash</h3><p>Deleted a note by mistake? It waits in the Trash for 30 days.</p></article>
-      <article class="feat"><div class="art a-merge" aria-hidden="true"><span class="mini m1"></span><span class="mini m2"></span><div class="snack"><span>2 notes merged</span><b>Undo</b></div></div>
-        <h3>Merge, with Undo</h3><p>Combine notes into one. Changed your mind? Tap Undo.</p></article>
-      <article class="feat"><div class="art a-share" aria-hidden="true"><div class="dlg"><b>Share as</b>
-          <p><span>IncogNotes file</span><small>Opens as a note in IncogNotes.</small></p>
-          <p class="pick"><span>PDF file</span><small>Just a normal PDF of this note.</small></p>
-          <p><span>Plain text</span><small>Just the text, nothing else.</small></p></div></div>
-        <h3>Share your way</h3><p>As a file for a friend who uses IncogNotes, a PDF or plain text. A PDF shows the title, date, time and page numbers you choose in Settings.</p></article>
-      <article class="feat"><div class="art a-csv" aria-hidden="true"><pre>Item,Amount
-Notebooks,240
-Pens,60
-Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Notebooks</td><td>240</td></tr><tr><td>Pens</td><td>60</td></tr><tr><td>Calculator</td><td>1250</td></tr></table></div>
-        <h3>CSV as a table</h3><p>Open a CSV file and it becomes a table. An expense list can import one too.</p></article>
-    </div>
-    <p class="also">Also: pins, archive, search, tables, formula blocks, citations and S Pen support.</p>
-  </div>
-</section>
-
-<section class="sec" id="uses">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Ways you can use it</span>
-      <h2>Simple as a notepad. Far more than notes.</h2>
-      <p class="lead">Everything in it is encrypted, any note can have its own lock, and any note can become a PDF. That makes it good for a lot more than notes.</p>
-    </div>
-    <div class="uses">
-      <div class="deck">
+    <!-- "uses" for the card styles these four already had in Ways you can use it. -->
+    <div class="deck uses">
       <article class="feat use-vault">
         <div class="art a-vault" aria-hidden="true">
           <div class="gal"><i></i><i></i><i></i><span>Gallery</span></div>
@@ -510,7 +438,101 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
           </div>
         </div>
       </article>
+      <article class="feat feat-wide"><div class="art a-sketch">
+          <div class="sk-bar" role="group" aria-label="Sketch tools">
+            <button type="button" data-tool="pen" aria-pressed="true" aria-label="Pen"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></button>
+            <button type="button" data-tool="hl" aria-pressed="false" aria-label="Highlighter"><svg class="ic" aria-hidden="true"><use href="#i-highlight"/></svg></button>
+            <button type="button" data-tool="er" aria-pressed="false" aria-label="Eraser"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg></button>
+            <button type="button" class="sk-clear" data-clear>Clear</button>
+          </div>
+          <canvas class="base" aria-label="Sketch pad. Draw here with a mouse or a finger."></canvas>
+          <span class="sk-hint" aria-hidden="true">Draw here</span>
+        </div>
+        <h3>Sketch it out</h3><p>Pen, highlighter and eraser, like in the app. Try them here. In the app the S Pen works too.</p></article>
+      <article class="feat feat-wide"><div class="art a-math">
+          <label for="math-in">Type, with maths between dollar signs:</label>
+          <input id="math-in" class="math-in" value="Gravity: $F = GM/R^2$ and water: $H_2O$" spellcheck="false" autocomplete="off" maxlength="90">
+          <p class="math-out" aria-live="polite"></p>
+          <div class="math-eg" role="group" aria-label="Examples"><button type="button">$E = mc^2$</button><button type="button">$v = d/t$</button><button type="button">$H_2SO_4$</button><button type="button">$\alpha + \beta = 90°$</button></div>
+        </div>
+        <h3>Maths, drawn as you type</h3><p>In a Study Sheet, <code>/</code> makes a fraction, <code>^</code> raises and <code>_</code> lowers. Try it: this is a small copy of the app's maths.</p></article>
+    </div>
+    <div class="everyday">
+      <div class="ev-side">
+        <span class="eyebrow">Everyday</span>
+        <h2>Everything a notes app should do. Offline.</h2>
+        <p class="lead">The small things that make it easy to live with. Tap a card to open it.</p>
+        <p class="also">Also: pins, archive, search, tables, formula blocks, citations and S Pen support.</p>
       </div>
+      <div class="wstack locked">
+        <!-- Looks like the app's locked note card. Tap: the lock opens, the cover drops away, the cards come in. -->
+        <button type="button" class="wcover" aria-label="Unlock to view the everyday features">
+          <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path class="shackle" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg>
+          <b>Everyday features</b><span>Unlock to view</span><small>9 small things, done right</small>
+        </button>
+        <article class="feat wcard" style="--t:0"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Expenses, in any currency</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Give each amount its own currency, and see a total for each. In the app, totals also go by day and by month. Try it: add one.</p>
+          <div class="art a-money">
+          <form class="mo-add" aria-label="Add an expense">
+            <input name="what" placeholder="Item" maxlength="28" autocomplete="off" aria-label="Item">
+            <input name="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" aria-label="Amount" required>
+            <select name="cur" aria-label="Currency"><option>₹</option><option>$</option><option>€</option><option>£</option></select>
+            <button>Add</button>
+          </form>
+          <ul class="mo-list" aria-live="polite"></ul>
+          <p class="mo-tot"></p>
+        </div></div></article>
+        <article class="feat wcard" style="--t:1"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Folders and chips</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Sort notes into folders. Hold a chip and drag it to change the order. All Notes always stays first.</p>
+          <div class="art a-chips" aria-hidden="true"><div class="crow"><span class="mchip on">All Notes</span><span class="mchip mv"><svg class="ic"><use href="#i-archive"/></svg>Archived</span><span class="mchip mv">Study</span><span class="mchip mv">Home</span><span class="mchip mv">Work</span><span class="mchip mv">Trips</span></div><p class="chint">Try it: drag a chip.</p></div></div></article>
+        <article class="feat wcard" style="--t:2"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Widgets</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Put a note, a checklist or an expense list on your home screen. Tick this one.</p>
+          <div class="art a-widget"><div class="wg" role="group" aria-label="Sample checklist widget"><b>Today</b>
+          <label><input type="checkbox" checked><i class="bx"></i><span>Read chapter 7</span></label>
+          <label><input type="checkbox" checked><i class="bx"></i><span>Past paper</span></label>
+          <label><input type="checkbox"><i class="bx"></i><span>Mock test</span></label></div></div></div></article>
+        <article class="feat wcard" style="--t:3"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Voice memos</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Record a memo inside a note. It stays on your phone and is encrypted when you stop recording.</p>
+          <div class="art a-voice" aria-hidden="true"><span class="play"><svg class="ic"><use href="#i-play"/></svg></span><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>0:42</small></div></div></article>
+        <article class="feat wcard" style="--t:4"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Encrypted backups</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Protected by a password you choose. Back up automatically to a folder you pick, and restore after a reinstall.</p>
+          <div class="art a-backup">
+          <!-- The app's own switch, word for word (SettingsScreen.kt). Flip it: a new backup lands in the folder. -->
+          <label class="sw-row"><input type="checkbox" role="switch"><span class="track"></span><span><b>Auto-Backup to a Folder</b><small>Backs up when you open or close the app. Keeps the last 5.</small></span></label>
+          <div class="path" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg>IncogNotes › Backups</div>
+          <div class="bfile" aria-hidden="true"><svg class="ic"><use href="#i-lock"/></svg><span class="old">Backup, 30 Nov 2026<small>Encrypted with your password</small></span><span class="new">Backup, just now<small>Encrypted with your password</small></span></div>
+          <div class="bar" aria-hidden="true"><i></i></div></div></div></article>
+        <article class="feat wcard" style="--t:5"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Trash</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Deleted a note by mistake? It waits in the Trash for 30 days, or until you empty it. Try the bin.</p>
+          <div class="art a-bin"><div class="bnotes" aria-hidden="true"><i></i><i></i><i></i></div><button type="button" class="bin" data-bin aria-label="Empty Trash"><svg class="ic" aria-hidden="true"><use href="#i-delete"/></svg></button><span class="bin-msg" role="status"></span></div></div></article>
+        <article class="feat wcard" style="--t:6"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Merge, with Undo</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Combine notes into one. Changed your mind? Tap Undo.</p>
+          <div class="art a-merge" aria-hidden="true"><span class="mini m1"></span><span class="mini m2"></span><div class="snack"><span>2 notes merged</span><b>Undo</b></div></div></div></article>
+        <article class="feat wcard" style="--t:7"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>Share your way</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>As a file for a friend who uses IncogNotes, a PDF or plain text. A PDF shows the title, date, time and page numbers you choose in Settings.</p>
+          <div class="art a-share" aria-hidden="true"><div class="dlg"><b>Share as</b>
+          <p><span>IncogNotes file</span><small>Opens as a note in IncogNotes.</small></p>
+          <p class="pick"><span>PDF file</span><small>Just a normal PDF of this note.</small></p>
+          <p><span>Plain text</span><small>Just the text, nothing else.</small></p></div></div></div></article>
+        <article class="feat wcard" style="--t:8"><button type="button" class="wc-head" aria-haspopup="dialog"><h3>CSV as a table</h3><span class="wc-plus" aria-hidden="true">+</span></button>
+          <div class="wc-body" inert><p>Open a CSV file and it becomes a table. An expense list can import one too.</p>
+          <div class="art a-csv" aria-hidden="true"><pre>Item,Amount
+Notebooks,240
+Pens,60
+Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Notebooks</td><td>240</td></tr><tr><td>Pens</td><td>60</td></tr><tr><td>Calculator</td><td>1250</td></tr></table></div></div></article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="uses">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ways you can use it</span>
+      <h2>Simple as a notepad. Far more than notes.</h2>
+      <p class="lead">Everything in it is encrypted, any note can have its own lock, and any note can become a PDF. That makes it good for a lot more than notes.</p>
+    </div>
+    <div class="uses">
       <div class="urows">
       <article class="urow"><span class="n">01</span><h3>Send photos privately</h3><div>
         <p>Put photos in a note, lock it with a password, then Share Note and pick IncogNotes file. It stays locked on the way. Your friend opens it in IncogNotes with the password and can save the photos to their phone.</p>
@@ -665,6 +687,11 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
     <span>Made by Tirth Kapadia</span>
   </div>
 </footer>
+
+<!-- A card's own demo moves in here while it's open (site.js), so it keeps working. -->
+<dialog class="wpop" aria-labelledby="wpop-h">
+  <div class="wpop-in feat in"><div class="wpop-top"><h3 id="wpop-h"></h3><button type="button" class="wpop-x" aria-label="Close">&times;</button></div><div class="wpop-body"></div></div>
+</dialog>
 
 <dialog class="sheet-dlg" id="themes" aria-labelledby="dlg-h">
   <div class="in">

@@ -183,6 +183,8 @@
     const room = document.querySelector('.dark-room'), dim = room.querySelector('.dr-in'), lit = dim.cloneNode(true);
     lit.classList.add('lit'); lit.setAttribute('aria-hidden', 'true'); dim.append(lit);
     if (reduceMQ.matches || lite) { room.classList.add('on'); return; }
+    // With a mouse the light is off until you point at the words; touch screens get a light that drifts.
+    const touch = matchMedia('(hover: none)').matches;
     let mouse = false, seen = false, running = false, t = 0;
     const put = (x, y) => { // x, y: inside the room; the lit copy needs them inside itself
       const r = room.getBoundingClientRect(), d = dim.getBoundingClientRect();
@@ -193,7 +195,7 @@
       if (e.pointerType !== 'mouse') return;
       mouse = true; const r = room.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top);
     });
-    room.addEventListener('pointerleave', () => { mouse = false; });
+    room.addEventListener('pointerleave', () => { mouse = false; if (!touch) put(-999, -999); });
     const drift = () => {
       if (!seen) { running = false; return; }
       if (!mouse) { t += .006; put(room.clientWidth * (.5 + .4 * Math.sin(t)), room.clientHeight * (.5 + .3 * Math.sin(t * 1.7))); }
@@ -201,10 +203,42 @@
     };
     new IntersectionObserver(([e]) => {
       seen = e.isIntersecting;
-      if (seen && !running) { running = true; requestAnimationFrame(drift); }
+      if (seen && !running && touch) { running = true; requestAnimationFrame(drift); }
     }).observe(room);
   })();
 
+  /* ---------- Everyday cards: a locked cover, then cards that pop out ---------- */
+  (() => {
+    const stack = document.querySelector('.wstack'), pop = document.querySelector('.wpop'), panel = pop.firstElementChild;
+    const body = panel.querySelector('.wpop-body');
+    let from = null; // the card whose demo is in the pop-out
+    stack.querySelector('.wcover').addEventListener('click', () => stack.classList.remove('locked'));
+    // The panel flies between the card's place in the stack and its own (or back again).
+    const fly = back => {
+      if (reduceMQ.matches || lite) return Promise.resolve();
+      const a = from.getBoundingClientRect(), b = panel.getBoundingClientRect();
+      const k = [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, opacity: .4 },
+        { transform: 'none', opacity: 1 }];
+      return panel.animate(back ? k.reverse() : k, { duration: 420, easing: 'cubic-bezier(.3, .8, .3, 1)' }).finished;
+    };
+    stack.addEventListener('click', e => {
+      const head = e.target.closest('.wc-head');
+      if (!head) return;
+      from = head.parentElement;
+      panel.querySelector('h3').textContent = head.querySelector('h3').textContent;
+      body.append(...from.querySelector('.wc-body').childNodes); // moved, not copied: the demo keeps its state
+      pop.showModal();
+      fly(false);
+    });
+    panel.querySelector('.wpop-x').addEventListener('click', () => fly(true).then(() => pop.close()));
+    pop.addEventListener('close', () => from.querySelector('.wc-body').append(...body.childNodes));
+    // Trash: the notes drop into the bin, then it goes grey and says so. Tap again to fill it back up.
+    const bin = document.querySelector('[data-bin]');
+    bin.addEventListener('click', () => {
+      const empty = bin.parentElement.classList.toggle('empty');
+      bin.nextElementSibling.textContent = empty ? 'Trash emptied' : '';
+    });
+  })();
   const device = document.getElementById('device');
 
   /* ---------- The phone story ---------- */
