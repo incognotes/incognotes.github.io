@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncogNotes Help: backups and moving to a new phone</title>
+<meta name="description" content="How to back up IncogNotes, restore your notes and move them to a new phone.">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="robots" content="noindex"> <!-- testing only: remove at launch -->
+<link rel="icon" href="../img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<script>
+// Before first paint: the visitor's saved look (written by theme.js; Sophisticated light otherwise).
+(function (h) {
+  try {
+    var l = JSON.parse(localStorage.getItem('look')) || {};
+    h.dataset.theme = l.mode || 'light';
+    if (l.css) l.css.split(';').forEach(function (d) { var p = d.split(':'); h.style.setProperty(p[0], p[1]); });
+  } catch (e) {}
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="../css/site.css">
+<script src="../js/theme.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="logo" href="../"><img src="../img/icon.svg" alt="" width="34" height="34">Incog<span>Notes</span></a>
+  <button class="lamp" type="button" data-lamp aria-label="Turn the light off (dark theme)">
+    <span class="glow"></span><span class="pull-me" aria-hidden="true">Pull me</span>
+    <svg viewBox="0 0 64 96" aria-hidden="true"><g class="hang">
+      <path class="cord" d="M32 0V43"/><rect class="cap" x="28.5" y="41" width="7" height="5" rx="1.6"/>
+      <path class="shade" d="M16 63a16 16 0 0 1 32 0z"/><ellipse class="mouth" cx="32" cy="63" rx="16" ry="2.6"/>
+      <g class="pull"><path d="M42 62V85"/><circle class="bead" cx="42" cy="88" r="3.2"/></g>
+    </g></svg>
+  </button>
+  <a class="btn" href="../#join">Become a tester</a>
+</header>
+
+<!-- Button names are the app's own (SettingsScreen.kt). Check them there before changing. -->
+<main id="main" class="policy">
+<h1>Help</h1>
+<p>Your notes live only on your phone, so a backup is the only copy anywhere else. Make one before you change
+phones, reset your phone or uninstall the app.</p>
+
+<h2>Back up your notes</h2>
+<ul>
+  <li><strong>Once:</strong> in Settings, tap <strong>Export Encrypted Backup</strong> and set a password. Then save the
+      file from your phone's share screen, for example to a folder or to your Google Drive.</li>
+  <li><strong>Automatically:</strong> in Settings, turn on <strong>Auto-Backup to a Folder</strong> and tap
+      <strong>Choose Backup Folder</strong>. The app backs up when you open or close it, and keeps the last 5.</li>
+</ul>
+<p>A backup is encrypted with your password. Nobody can open it without that password, not even me.</p>
+
+<h2>Move to a new phone</h2>
+<ol>
+  <li>On your old phone, make a backup with <strong>Export Encrypted Backup</strong>.</li>
+  <li>Get the file onto your new phone, for example with Quick Share, a cable or your Google Drive.</li>
+  <li>On your new phone, install IncogNotes. In Settings, tap <strong>Import Backup or Note</strong>, pick the file and
+      type its password.</li>
+</ol>
+
+<h2>Restore after reinstalling</h2>
+<p>If you used Auto-Backup: when the app has no notes, it checks whether its IncogNotes folder is on your phone and offers
+to restore from it. Pick the folder when it asks. You can also use <strong>Import Backup or Note</strong> with any backup
+file.</p>
+
+<h2>Before you uninstall</h2>
+<p>Uninstalling removes everything stored in the app. Backups, and photos, sketches and PDFs you saved to your phone, stay
+in the folder you chose.</p>
+
+<h2>If you forget a password</h2>
+<p>Nobody can recover your notes, your PIN or your backup password. If you lose your App Lock PIN and its recovery answer,
+the notes on your phone can't be opened. If you lose your backup password, your backups can't be opened.</p>
+
+<h2>Still stuck?</h2>
+<p>Email <a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="logo" href="../">Incog<span>Notes</span></a>
+    <a href="../">Home</a>
+    <a href="../privacy/">Privacy policy</a>
+    <a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>
+    <span>Made by Tirth Kapadia</span>
+  </div>
+</footer>
+</body>
+</html>

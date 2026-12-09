@@ -12,8 +12,10 @@
   /* ---------- Motion level (BRIEF: Performance) ---------- */
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const conn = navigator.connection;
-  // Lite: little memory, few cores or Data Saver. probe() below can also switch to it.
-  let lite = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 || !!(conn && conn.saveData);
+  // Lite: little memory, few cores or Data Saver. probe() below can also switch to it. Only Chrome reports
+  // memory; Safari reports few cores on every iPhone (a privacy cap), so cores count only beside a memory figure.
+  const mem = navigator.deviceMemory;
+  let lite = !!(mem && (mem <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) || !!(conn && conn.saveData);
   const level = () => reduceMQ.matches ? 'reduced' : lite ? 'lite' : 'full';
   html.dataset.motion = level();
 
@@ -29,54 +31,50 @@
 
   /* ---------- Sketch card: a small pad with the app's three tools ---------- */
   (() => {
-    const box = document.querySelector('.a-sketch'), base = box.querySelector('.base'), live = box.querySelector('.live');
-    const b = base.getContext('2d'), l = live.getContext('2d');
-    let tool = 'pen', pts = null, ink = '';
+    const box = document.querySelector('.a-sketch'), pad = box.querySelector('canvas'), b = pad.getContext('2d');
+    let tool = 'pen', last = null, kit = null;
     const size = () => {
       const r = devicePixelRatio || 1;
-      [base, live].forEach(c => { c.width = c.clientWidth * r; c.height = c.clientHeight * r; c.getContext('2d').setTransform(r, 0, 0, r, 0, 0); });
+      pad.width = pad.clientWidth * r; pad.height = pad.clientHeight * r; b.setTransform(r, 0, 0, r, 0, 0);
     };
     size();
     let w0 = innerWidth;
     addEventListener('resize', () => { if (innerWidth !== w0) { w0 = innerWidth; size(); } }); // a new size starts a clean pad
-    const at = e => { const r = base.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    const stroke = (ctx, path, width, colour, cut) => {
-      ctx.globalCompositeOperation = cut ? 'destination-out' : 'source-over';
-      ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = width; ctx.strokeStyle = colour;
-      ctx.beginPath(); ctx.moveTo(...path[0]); path.forEach(p => ctx.lineTo(...p)); ctx.stroke();
+    const at = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    // Every tool draws straight onto the one pad, a piece per move (Safari mishandled a second layer).
+    // The highlighter blends with "darken" ("lighten" on a dark pad): where strokes overlap they stay one
+    // even colour, and ink under it stays readable. [width, colour, blend]
+    const kitFor = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      return tool === 'er' ? [22, '#000', 'destination-out']
+        : tool === 'hl' ? [16, dark ? '#6B5A1E' : '#FFE38A', dark ? 'lighten' : 'darken']
+        : [2.6, getComputedStyle(pad).color, 'source-over'];
     };
-    // Pen and eraser draw straight onto the pad. The highlighter is drawn whole on a see-through layer
-    // while it's drawn, then laid on the pad, so where the stroke crosses itself it doesn't get darker.
-    const draw = () => {
-      if (tool === 'hl') { l.clearRect(0, 0, live.width, live.height); stroke(l, pts, 16, '#FFD54F'); }
-      else stroke(b, pts.slice(-2), tool === 'pen' ? 2.6 : 22, ink, tool === 'er');
+    const draw = p => {
+      const [w, colour, blend] = kit;
+      b.globalCompositeOperation = blend; b.lineCap = b.lineJoin = 'round'; b.lineWidth = w; b.strokeStyle = b.fillStyle = colour;
+      b.beginPath();
+      // A tap is a dot: Safari draws nothing for a line of no length.
+      if (last) { b.moveTo(...last); b.lineTo(...p); b.stroke(); } else { b.arc(...p, w / 2, 0, 7); b.fill(); }
+      last = p;
     };
-    base.addEventListener('pointerdown', e => {
-      pts = [at(e)];
-      ink = getComputedStyle(base).color;
+    pad.addEventListener('pointerdown', e => {
+      kit = kitFor(); last = null;
       box.classList.add('inked'); // not "drawn": that class hides the phone's maths
-      try { base.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
-      draw();
+      try { pad.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+      draw(at(e));
     });
-    base.addEventListener('pointermove', e => { if (pts) { pts.push(at(e)); draw(); } });
-    const end = () => {
-      if (!pts) return;
-      if (tool === 'hl') {
-        b.globalCompositeOperation = 'source-over'; b.globalAlpha = .45;
-        b.drawImage(live, 0, 0, live.clientWidth, live.clientHeight);
-        b.globalAlpha = 1; l.clearRect(0, 0, live.width, live.height);
-      }
-      pts = null;
-    };
-    base.addEventListener('pointerup', end);
-    base.addEventListener('pointercancel', end);
+    pad.addEventListener('pointermove', e => { if (kit) draw(at(e)); });
+    const end = () => { kit = null; };
+    pad.addEventListener('pointerup', end);
+    pad.addEventListener('pointercancel', end);
     box.querySelector('.sk-bar').addEventListener('click', e => {
       const t = e.target.closest('[data-tool]');
       if (t) {
         tool = t.dataset.tool;
         box.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === t)));
       } else if (e.target.closest('[data-clear]')) {
-        b.clearRect(0, 0, base.width, base.height);
+        b.clearRect(0, 0, pad.width, pad.height);
         box.classList.remove('inked');
       }
     });
@@ -146,6 +144,65 @@
       const f = e.target.closest('.prio');
       if (f) { f.dataset.p = NEXT[f.dataset.p]; f.setAttribute('aria-label', SAY[f.dataset.p]); }
     });
+  })();
+
+  /* ---------- Expenses card: a currency per amount and a total per currency, as in the app ---------- */
+  (() => {
+    const form = document.querySelector('.mo-add'), list = document.querySelector('.mo-list'), tot = document.querySelector('.mo-tot');
+    const rows = [['Train to Goa', 1450, '₹'], ['Hostel, 2 nights', 30, '$']];
+    const fmt = (n, c) => c + ' ' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    const show = () => {
+      // textContent, not HTML: whatever is typed only ever shows as text.
+      list.replaceChildren(...rows.slice(-4).map(([what, n, c]) => {
+        const li = document.createElement('li'), b = document.createElement('b');
+        b.textContent = fmt(n, c); li.append(what, b); return li;
+      }));
+      const sums = {};
+      rows.forEach(([, n, c]) => { sums[c] = (sums[c] || 0) + n; });
+      tot.textContent = 'Total: ' + Object.entries(sums).map(([c, n]) => fmt(n, c)).join('  ·  ');
+    };
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const n = parseFloat(form.amt.value);
+      if (n > 0) { rows.push([form.what.value.trim() || 'Item', n, form.cur.value]); form.reset(); show(); }
+    });
+    show();
+  })();
+
+  // Laptops often have no email app, so "Become a tester" does nothing there: the address can be copied.
+  document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () =>
+    navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    })));
+
+  /* ---------- Lights off: the lamp's light shows the words ---------- */
+  // A mouse moves the light. Otherwise (phones) it drifts by itself, only while the strip is on screen.
+  // Reduced motion and lite: everything lit, nothing moving.
+  (() => {
+    const room = document.querySelector('.dark-room'), dim = room.querySelector('.dr-in'), lit = dim.cloneNode(true);
+    lit.classList.add('lit'); lit.setAttribute('aria-hidden', 'true'); dim.append(lit);
+    if (reduceMQ.matches || lite) { room.classList.add('on'); return; }
+    let mouse = false, seen = false, running = false, t = 0;
+    const put = (x, y) => { // x, y: inside the room; the lit copy needs them inside itself
+      const r = room.getBoundingClientRect(), d = dim.getBoundingClientRect();
+      room.style.setProperty('--gx', x + 'px'); room.style.setProperty('--gy', y + 'px');
+      lit.style.setProperty('--x', x - (d.left - r.left) + 'px'); lit.style.setProperty('--y', y - (d.top - r.top) + 'px');
+    };
+    room.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      mouse = true; const r = room.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top);
+    });
+    room.addEventListener('pointerleave', () => { mouse = false; });
+    const drift = () => {
+      if (!seen) { running = false; return; }
+      if (!mouse) { t += .006; put(room.clientWidth * (.5 + .4 * Math.sin(t)), room.clientHeight * (.5 + .3 * Math.sin(t * 1.7))); }
+      requestAnimationFrame(drift);
+    };
+    new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (seen && !running) { running = true; requestAnimationFrame(drift); }
+    }).observe(room);
   })();
 
   const device = document.getElementById('device');

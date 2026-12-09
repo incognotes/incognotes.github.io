@@ -146,7 +146,7 @@
     <a href="#faq">FAQ</a>
   </nav>
   <button class="lamp" type="button" data-lamp aria-label="Turn the light off (dark theme)">
-    <span class="glow"></span>
+    <span class="glow"></span><span class="pull-me" aria-hidden="true">Pull me</span>
     <svg viewBox="0 0 64 96" aria-hidden="true"><g class="hang">
       <path class="cord" d="M32 0V43"/><rect class="cap" x="28.5" y="41" width="7" height="5" rx="1.6"/>
       <path class="shade" d="M16 63a16 16 0 0 1 32 0z"/><ellipse class="mouth" cx="32" cy="63" rx="16" ry="2.6"/>
@@ -399,7 +399,7 @@
             <button type="button" data-tool="er" aria-pressed="false" aria-label="Eraser"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg></button>
             <button type="button" class="sk-clear" data-clear>Clear</button>
           </div>
-          <canvas class="base" aria-label="Sketch pad. Draw here with a mouse or a finger."></canvas><canvas class="live" aria-hidden="true"></canvas>
+          <canvas class="base" aria-label="Sketch pad. Draw here with a mouse or a finger."></canvas>
           <span class="sk-hint" aria-hidden="true">Draw here</span>
         </div>
         <h3>Sketch it out</h3><p>Pen, highlighter and eraser, like in the app. Try them here. In the app the S Pen works too.</p></article>
@@ -410,6 +410,17 @@
           <div class="math-eg" role="group" aria-label="Examples"><button type="button">$E = mc^2$</button><button type="button">$v = d/t$</button><button type="button">$H_2SO_4$</button><button type="button">$\alpha + \beta = 90°$</button></div>
         </div>
         <h3>Maths, drawn as you type</h3><p>In a Study Sheet, <code>/</code> makes a fraction, <code>^</code> raises and <code>_</code> lowers. Try it: this is a small copy of the app's maths.</p></article>
+      <article class="feat feat-wide"><div class="art a-money">
+          <form class="mo-add" aria-label="Add an expense">
+            <input name="what" placeholder="Item" maxlength="28" autocomplete="off" aria-label="Item">
+            <input name="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" aria-label="Amount" required>
+            <select name="cur" aria-label="Currency"><option>₹</option><option>$</option><option>€</option><option>£</option></select>
+            <button>Add</button>
+          </form>
+          <ul class="mo-list" aria-live="polite"></ul>
+          <p class="mo-tot"></p>
+        </div>
+        <h3>Expenses, in any currency</h3><p>Give each amount its own currency, and see a total for each. In the app, totals also go by day and by month. Try it: add one.</p></article>
       <article class="feat"><div class="art a-chips" aria-hidden="true"><div class="crow"><span class="mchip on">All Notes</span><span class="mchip mv"><svg class="ic"><use href="#i-archive"/></svg>Archived</span><span class="mchip mv">Study</span><span class="mchip mv">Home</span><span class="mchip mv">Work</span><span class="mchip mv">Trips</span></div><p class="chint">Try it: drag a chip.</p></div>
         <h3>Folders and chips</h3><p>Sort notes into folders. Hold a chip and drag it to change the order. All Notes always stays first.</p></article>
       <article class="feat"><div class="art a-widget"><div class="wg" role="group" aria-label="Sample checklist widget"><b>Today</b>
@@ -453,6 +464,7 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
       <p class="lead">Everything in it is encrypted, any note can have its own lock, and any note can become a PDF. That makes it good for a lot more than notes.</p>
     </div>
     <div class="uses">
+      <div class="deck">
       <article class="feat use-vault">
         <div class="art a-vault" aria-hidden="true">
           <div class="gal"><i></i><i></i><i></i><span>Gallery</span></div>
@@ -498,15 +510,18 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
           </div>
         </div>
       </article>
-      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Send photos privately</h3>
+      </div>
+      <div class="urows">
+      <article class="urow"><span class="n">01</span><h3>Send photos privately</h3><div>
         <p>Put photos in a note, lock it with a password, then Share Note and pick IncogNotes file. It stays locked on the way. Your friend opens it in IncogNotes with the password and can save the photos to their phone.</p>
-        <p class="warn"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Tell them the password another way, like on a call. A note locked with a PIN can't be sent locked: change it to a password first.</span></p></article>
-      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-description"/></svg>Tickets and documents</h3>
-        <p>Keep PDFs like tickets, certificates and prescriptions in a locked note. Read them and mark them up inside the app.</p></article>
-      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-menu-book"/></svg>A diary with a lock</h3>
-        <p>Write every day in a note only you can open. Lock the whole app with a PIN or your fingerprint, and this one note too.</p></article>
-      <article class="feat use"><h3><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg>Surprise planning</h3>
-        <p>Gift lists and party plans stay behind their own lock, even when someone borrows your phone.</p></article>
+        <p class="warn"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><span>Tell them the password another way, like on a call. A note locked with a PIN can't be sent locked: change it to a password first.</span></p></div></article>
+      <article class="urow"><span class="n">02</span><h3>Tickets and documents</h3><div>
+        <p>Keep PDFs like tickets, certificates and prescriptions in a locked note. Read them and mark them up inside the app.</p></div></article>
+      <article class="urow"><span class="n">03</span><h3>A diary with a lock</h3><div>
+        <p>Write every day in a note only you can open. Lock the whole app with a PIN or your fingerprint, and this one note too.</p></div></article>
+      <article class="urow"><span class="n">04</span><h3>Surprise planning</h3><div>
+        <p>Gift lists and party plans stay behind their own lock, even when someone borrows your phone.</p></div></article>
+    </div>
     </div>
   </div>
 </section>
@@ -548,6 +563,11 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
   </div>
 </section>
 
+<!-- Lights off: the lamp's light (the pointer, or drifting by itself) shows what IncogNotes doesn't have. -->
+<div class="dark-room">
+  <div class="wrap dr-in"><p>No account.</p><p>No ads.</p><p>No tracking.</p><p>No Internet permission.</p></div>
+</div>
+
 <section class="sec" id="privacy">
   <div class="wrap priv">
     <div class="sec-head">
@@ -557,6 +577,15 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
       <a class="textlink" href="privacy/">Read the privacy policy<svg class="ic" aria-hidden="true"><use href="#i-arrow-forward"/></svg></a>
     </div>
     <div>
+      <div class="dsafe">
+        <b>Data safety</b>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>No data collected</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>No data shared with third parties</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>Notes and files encrypted on your phone</li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>Delete notes any time. Uninstalling removes everything stored in the app.</li>
+        </ul>
+      </div>
       <ul class="plist">
         <li><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg><div><b>No Internet permission</b><span>The app can't send your notes anywhere by itself.</span></div></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-no-eye"/></svg><div><b>No account, no ads, no tracking</b><span>No analytics either. Nothing is collected, and nothing is sold.</span></div></li>
@@ -605,7 +634,7 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
     <details><summary>Does it work without the Internet?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
       <p>Yes. It never uses the Internet: it doesn't have Android's Internet permission.</p></details>
     <details><summary>Can I sync my notes between devices?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
-      <p>No. There's no account and no server, so there's nothing to sync through. To move your notes to another phone, use one backup file.</p></details>
+      <p>No. There's no account and no server, so there's nothing to sync through. To move your notes to another phone, use one backup file. <a href="help/">See how</a>.</p></details>
     <details><summary>What if I forget my PIN or backup password?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
       <p>Your notes can't be recovered, by anyone. If you lose your App Lock PIN and its recovery answer, the notes on your phone can't be opened. If you lose your backup password, your backups can't be opened. Keep a backup, and keep your password safe.</p></details>
     <details><summary>Why does it ask for the microphone?<svg class="ic" aria-hidden="true"><use href="#i-expand-more"/></svg></summary>
@@ -620,6 +649,8 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
     <h2>Help IncogNotes reach Google Play.</h2>
     <p class="lead">Before a new app can launch, Google Play asks for at least 12 testers who stay for 14 days. You need an Android phone and a Google account.</p>
     <a class="btn" href="#join" data-tester><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Become a tester</a>
+    <p class="or-mail">Nothing opened? Email <b>incognotes.support@gmail.com</b> from your Google Play account.
+      <button type="button" class="copy-btn" data-copy="incognotes.support@gmail.com">Copy</button></p>
     <p class="soon">Coming to Google Play</p>
   </div>
 </section>
@@ -629,6 +660,7 @@ Calculator,1250</pre><table><tr><th>Item</th><th>Amount</th></tr><tr><td>Noteboo
   <div class="wrap">
     <a class="logo" href="./">Incog<span>Notes</span></a>
     <a href="privacy/">Privacy policy</a>
+    <a href="help/">Help</a>
     <a href="mailto:incognotes.support@gmail.com">incognotes.support@gmail.com</a>
     <span>Made by Tirth Kapadia</span>
   </div>

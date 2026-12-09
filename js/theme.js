@@ -109,26 +109,40 @@
 
   // The lamp, like the one over the notebook in the app icon: pull its cord (tap it, or drag it down)
   // to switch. Lamp on is the light theme.
+  // It always sways a little (CSS), so it looks like something to touch. Until its first pull on this
+  // device the cord also bobs, with a "Pull me" under it.
+  let pulled = false;
+  try { pulled = !!localStorage.getItem('pulled'); } catch (e) { /* private mode */ }
   document.querySelectorAll('[data-lamp]').forEach(lamp => {
-    let y0 = null, dy = 0;
+    let x0 = null, y0 = 0, dx = 0, dy = 0;
+    lamp.classList.toggle('hint', !pulled);
+    // A free swing that dies down; the idle sway comes back when it ends.
+    const swing = () => { lamp.classList.remove('tug'); void lamp.offsetWidth; lamp.classList.add('tug'); };
+    lamp.addEventListener('animationend', e => { if (e.animationName === 'swing') lamp.classList.remove('tug'); });
     const pull = () => {
-      lamp.classList.remove('tug');
-      void lamp.offsetWidth; // restart the tug and swing animations
-      lamp.classList.add('tug');
+      swing();
+      lamp.classList.remove('hint');
+      try { localStorage.setItem('pulled', '1'); } catch (e) { /* private mode */ }
       change({ mode: look.mode === 'light' ? 'dark' : 'light' }, ...centre(lamp.querySelector('.bead')));
     };
-    const letGo = () => { y0 = null; lamp.style.removeProperty('--pull'); };
+    const letGo = () => { x0 = null; lamp.style.removeProperty('--pull'); };
     lamp.addEventListener('pointerdown', e => {
-      y0 = e.clientY; dy = 0;
+      x0 = e.clientX; y0 = e.clientY; dx = dy = 0;
       try { lamp.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
     });
     lamp.addEventListener('pointermove', e => {
-      if (y0 === null) return;
+      if (x0 === null) return;
+      dx = e.clientX - x0;
       dy = Math.max(0, Math.min(22, e.clientY - y0));
       lamp.style.setProperty('--pull', dy + 'px');
     });
-    // A tap (under 4px) or a real pull (over 10px) switches; a half pull just springs back.
-    lamp.addEventListener('pointerup', () => { if (y0 === null) return; letGo(); if (dy < 4 || dy > 10) pull(); });
+    // A sideways flick only swings it. A tap (under 4px) or a real pull (over 10px) switches; a half
+    // pull just springs back.
+    lamp.addEventListener('pointerup', () => {
+      if (x0 === null) return;
+      letGo();
+      if (Math.abs(dx) > 12 && dy <= 10) swing(); else if (dy < 4 || dy > 10) pull();
+    });
     lamp.addEventListener('pointercancel', letGo);
     lamp.addEventListener('click', e => { if (e.detail === 0) pull(); }); // keyboard
   });
