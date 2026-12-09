@@ -679,12 +679,13 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
 .vs tbody th { color: var(--text); font-weight: 500; }
 .vs td:last-child, .vs th:last-child { color: var(--text); font-weight: 600; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .vs thead th:last-child { color: var(--accent-text); }
-/* Incognito, then revealed: rows come in one by one, and each IncogNotes answer starts blacked out, then the bar wipes away. */
-.vs.armed tbody th, .vs.armed tbody td { opacity: 0; transform: translateY(8px); }
-.vs.armed td:last-child::after { content: ""; position: absolute; inset: 9px 10px; border-radius: 4px; background: var(--text); transform-origin: right; }
-.vs.armed.seen tbody th, .vs.armed.seen tbody td { opacity: 1; transform: none; transition: opacity .4s, transform .4s; transition-delay: calc(var(--r) * 160ms); }
-.vs.armed.seen td:last-child::after { transform: scaleX(0); transition: transform .5s cubic-bezier(.6, 0, .2, 1) calc(var(--r) * 160ms + .5s); }
-@media (max-width: 480px) { .vs { font-size: 13.5px; border-spacing: 3px; } .vs th, .vs td { padding: 9px 7px; } }
+/* Hidden until you look: each IncogNotes answer shows as password dots; point at it (tap on a phone) and it decrypts. */
+.vs.armed td:last-child { cursor: pointer; }
+.vs.armed td:not(.vs-done) .vs-real { opacity: 0; }
+.vs-mask { position: absolute; inset: 12px; color: var(--accent-text); letter-spacing: .12em; overflow-wrap: anywhere; pointer-events: none; }
+.vs.armed td:not(.vs-on):hover .vs-mask { opacity: .7; }
+.vs-hint { margin: 12px 4px 0; color: var(--muted); font-size: 13.5px; }
+@media (max-width: 480px) { .vs-mask { inset: 9px 7px; } }@media (max-width: 480px) { .vs { font-size: 13.5px; border-spacing: 3px; } .vs th, .vs td { padding: 9px 7px; } }
 
 /* ---------- Data safety ---------- */
 .dsafe { margin-bottom: 24px; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }

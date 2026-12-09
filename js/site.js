@@ -12,10 +12,10 @@
   /* ---------- Motion level (BRIEF: Performance) ---------- */
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
   const conn = navigator.connection;
-  // Lite: little memory, few cores or Data Saver. probe() below can also switch to it. Only Chrome reports
-  // memory; Safari reports few cores on every iPhone (a privacy cap), so cores count only beside a memory figure.
+  // Lite: 2 GB of memory or less, or Data Saver; probe() below also switches to it if frames drop. Core counts
+  // aren't used: iPhones and Brave report made-up ones for privacy, and Brave makes up its memory figure too.
   const mem = navigator.deviceMemory;
-  let lite = !!(mem && (mem <= 4 || (navigator.hardwareConcurrency || 8) <= 4)) || !!(conn && conn.saveData);
+  let lite = !!(mem && mem <= 2 && !navigator.brave) || !!(conn && conn.saveData);
   const level = () => reduceMQ.matches ? 'reduced' : lite ? 'lite' : 'full';
   html.dataset.motion = level();
 
@@ -246,14 +246,42 @@
     });
   })();
 
-  /* ---------- The comparison table: IncogNotes' answers stay blacked out until the table is in view ---------- */
+  /* ---------- The comparison table: each IncogNotes answer shows as password dots until you point at it (or tap it) ---------- */
   (() => {
     const vs = document.querySelector('.vs');
     if (reduceMQ.matches) return; // shown plainly
-    vs.querySelectorAll('tbody tr').forEach((tr, i) => tr.style.setProperty('--r', i));
+    const cells = [...vs.querySelectorAll('tbody td:last-child')], hint = document.createElement('p'), GLYPHS = '•*#%&@$?';
+    const say = () => {
+      const n = cells.filter(c => c.classList.contains('vs-on')).length;
+      hint.textContent = n === cells.length ? `All ${n} revealed.`
+        : `${matchMedia('(hover: hover)').matches ? 'Point at' : 'Tap'} each hidden answer to see it. ${n} of ${cells.length}.`;
+    };
+    // Decrypting: random characters settle into the answer, left to right, then the real text takes over.
+    const show = c => {
+      if (c.classList.contains('vs-on')) return;
+      c.classList.add('vs-on'); say();
+      const mask = c.querySelector('.vs-mask'), text = c.querySelector('.vs-real').textContent, STEPS = 18;
+      let f = 0;
+      const step = () => {
+        const done = Math.floor(text.length * f / STEPS);
+        mask.textContent = text.slice(0, done) + [...text.slice(done)].map(ch => ch === ' ' ? ' ' : GLYPHS[Math.random() * GLYPHS.length | 0]).join('');
+        if (++f <= STEPS) setTimeout(step, 45); else { mask.remove(); c.classList.add('vs-done'); }
+      };
+      step();
+    };
+    cells.forEach(c => {
+      // The real words stay in the page (screen readers read them); the dots only sit on top.
+      const real = document.createElement('span'), mask = document.createElement('span');
+      real.className = 'vs-real'; real.append(...c.childNodes);
+      mask.className = 'vs-mask'; mask.setAttribute('aria-hidden', 'true'); mask.textContent = '•'.repeat(Math.min(real.textContent.length, 22));
+      c.append(real, mask);
+      c.tabIndex = 0;
+      ['pointerenter', 'focus', 'click'].forEach(t => c.addEventListener(t, () => show(c)));
+    });
+    hint.className = 'vs-hint';
+    vs.after(hint);
     vs.classList.add('armed');
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { vs.classList.add('seen'); io.disconnect(); } }, { threshold: .3 });
-    io.observe(vs);
+    say();
   })();
   const device = document.getElementById('device');
 
