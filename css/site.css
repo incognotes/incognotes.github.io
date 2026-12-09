@@ -664,14 +664,27 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
 .vs-wrap { margin-top: 64px; }
 .vs-wrap h3 { font-size: 1.6rem; margin-bottom: 8px; }
 .vs-wrap .lead { margin-bottom: 18px; }
-.vs { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 15.5px; }
-.vs th, .vs td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.vs thead th { font-size: 13px; color: var(--muted); }
-.vs tbody th { font-weight: 600; }
-.vs td { color: var(--muted); }
-.vs td:last-child, .vs thead th:last-child { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); font-weight: 600; }
-.vs thead th:last-child { color: var(--accent-text); border-radius: 12px 12px 0 0; }
-@media (max-width: 480px) { .vs { font-size: 14px; } .vs th, .vs td { padding: 12px 7px; } }
+/* The app's own table note: every cell its own rounded box (Table Grid block). */
+.vs-note { max-width: 880px; padding: 22px clamp(12px, 3vw, 26px) 26px; border-radius: 24px; border: 1px solid var(--line); background: var(--surface); font-family: var(--app); }
+.vs-top { display: grid; gap: 6px; margin: 0 4px 14px; }
+.vs-top b { font: 400 clamp(26px, 4vw, 36px)/1.15 var(--app); color: var(--muted); }
+.vs-top small { color: var(--muted); font-size: 13px; }
+.vs-tools { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 10px; color: var(--accent-text); font-size: 14px; }
+.vs-tools i { font-style: normal; }
+.vs { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 15px; }
+.vs th, .vs td { position: relative; padding: 12px; border: 1.5px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: 9px;
+  text-align: left; vertical-align: top; font-weight: 400; color: var(--muted); }
+.vs thead td { border: 0; }
+.vs thead th { color: var(--text); font-weight: 600; font-size: 13.5px; }
+.vs tbody th { color: var(--text); font-weight: 500; }
+.vs td:last-child, .vs th:last-child { color: var(--text); font-weight: 600; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.vs thead th:last-child { color: var(--accent-text); }
+/* Incognito, then revealed: rows come in one by one, and each IncogNotes answer starts blacked out, then the bar wipes away. */
+.vs.armed tbody th, .vs.armed tbody td { opacity: 0; transform: translateY(8px); }
+.vs.armed td:last-child::after { content: ""; position: absolute; inset: 9px 10px; border-radius: 4px; background: var(--text); transform-origin: right; }
+.vs.armed.seen tbody th, .vs.armed.seen tbody td { opacity: 1; transform: none; transition: opacity .4s, transform .4s; transition-delay: calc(var(--r) * 160ms); }
+.vs.armed.seen td:last-child::after { transform: scaleX(0); transition: transform .5s cubic-bezier(.6, 0, .2, 1) calc(var(--r) * 160ms + .5s); }
+@media (max-width: 480px) { .vs { font-size: 13.5px; border-spacing: 3px; } .vs th, .vs td { padding: 9px 7px; } }
 
 /* ---------- Data safety ---------- */
 .dsafe { margin-bottom: 24px; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
@@ -800,7 +813,7 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
   .a-csv pre { display: none; }
 }
 
-/* ---------- Everyday: a locked cover over a stack of cards; a card pops out when tapped ---------- */
+/* ---------- Everyday: a locked cover; under it, cards kept in a wallet. A tapped card is pulled up and opens in place. ---------- */
 .everyday { display: grid; gap: 32px; margin-top: 110px; }
 .ev-side h2 { margin: 12px 0 14px; }
 .ev-side .also { margin-top: 18px; }
@@ -808,44 +821,47 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
   .everyday { grid-template-columns: .85fr 1.15fr; gap: 64px; align-items: start; }
   .ev-side { position: sticky; top: calc(var(--hdr) + 40px); }
 }
-.wstack { --strip: 66px; position: relative; width: 100%; max-width: 580px; }
-/* Each card shows only its name and covers the bottom edge of the one before. */
-.wcard { position: relative; height: calc(var(--strip) + 12px); overflow: hidden; border-radius: 22px; border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--accent) calc(4% + var(--t) * 1.5%), var(--surface)); box-shadow: 0 -8px 22px rgba(0, 0, 0, .09);
-  transition: opacity .45s calc(.55s + var(--t) * 60ms), transform .45s calc(.55s + var(--t) * 60ms); }
+/* The wallet: a dark stitched case, the same in every theme. The cards sit in it; the bottom one is tucked into its pocket. */
+.wstack { --strip: 66px; position: relative; display: flex; flex-direction: column; width: 100%; max-width: 580px; padding: 16px 14px 36px;
+  border-radius: 28px; background: #1C1916; box-shadow: 0 24px 50px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.wstack::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgba(255, 255, 255, .14); border-radius: 22px; pointer-events: none; }
+.wpocket { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 96px; display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+  padding-bottom: 24px; border-radius: 0 0 28px 28px; background: linear-gradient(#2B2723, #1C1916); box-shadow: 0 -10px 24px rgba(0, 0, 0, .35);
+  color: rgba(255, 255, 255, .5); font: 600 18px/1 var(--serif); letter-spacing: .02em; pointer-events: none; }
+.wpocket::before { content: ""; position: absolute; inset: 8px 7px 7px; border: 1.5px dashed rgba(255, 255, 255, .14); border-radius: 6px 6px 22px 22px; }
+.wpocket img { border-radius: 6px; opacity: .8; }
+/* Closed: each card shows only its name and covers the bottom edge of the one before. */
+.wcard { position: relative; flex: none; height: calc(var(--strip) + 12px); overflow: hidden; border-radius: 22px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--accent) calc(4% + var(--t) * 1.5%), var(--surface)); box-shadow: 0 -8px 22px rgba(0, 0, 0, .12);
+  transition: opacity .45s calc(.5s + var(--t) * 60ms), transform .45s calc(.5s + var(--t) * 60ms); }
 .wcard + .wcard { margin-top: -12px; }
+.wcard:last-of-type { height: calc(var(--strip) + 72px); } /* tall enough that its name shows above the pocket */
+.wcard:last-of-type .wc-body { padding-bottom: 84px; }
+.wcard.open { height: auto; box-shadow: 0 -8px 22px rgba(0, 0, 0, .12), 0 18px 40px rgba(0, 0, 0, .22); }
 .wc-head { display: flex; align-items: center; gap: 12px; width: 100%; height: var(--strip); padding: 0 20px; border: 0; background: none;
   color: var(--text); text-align: left; cursor: pointer; }
 .wcard .wc-head h3 { flex: 1; margin: 0; }
-.wc-plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); font-size: 18px; }
-.wc-head:hover .wc-plus { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-.wc-body { display: none; } /* its content only ever shows in the pop-out */
+.wc-plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); font-size: 18px; transition: transform .3s; }
+.wc-head:hover .wc-plus, .wcard.open .wc-plus { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.wcard.open .wc-plus { transform: rotate(45deg); }
+.wc-body { display: grid; gap: 14px; padding: 0 20px 20px; }
+.wcard:not(.open) .wc-body { display: none; }
+.wcard .wc-body p { margin: 0; }
 
-/* "shut", not "locked": the phone mockup hides any .locked. The cover: the shackle springs open first, then the cover drops away and the cards come in one by one. */
-.wcover { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 6px; border-radius: 22px;
+/* The cover, like the app's locked note card: the shackle springs open, then the cover drops away. */
+.wcover { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 6px; border-radius: 28px;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 18px 40px rgba(0, 0, 0, .12);
   transition: transform .6s cubic-bezier(.5, 0, .2, 1) .35s, opacity .45s ease .45s, visibility 0s 1s; }
 .wcover .lock { width: 56px; height: 56px; margin-bottom: 8px; fill: none; stroke: var(--accent-text); stroke-width: 1.8; stroke-linecap: round; }
 .wcover .shackle { transform-origin: 16px 11px; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 .wcover b { font: 560 1.6rem/1.2 var(--serif); }
 .wcover span { color: var(--muted); }
-.wcover small { margin-top: 10px; color: var(--accent-text); font-size: 13px; }
+.wcover em { margin-top: 16px; padding: 10px 20px; border-radius: 20px; background: var(--accent); color: var(--on-accent); font: 600 14px/1 var(--sans); font-style: normal; }
+/* "shut", not "locked": the phone mockup hides any .locked. */
 .wstack:not(.shut) .wcover { transform: translateY(60px) scale(.94); opacity: 0; visibility: hidden; pointer-events: none; }
 .wstack:not(.shut) .shackle { transform: translateY(-3px) rotate(-28deg); }
-.wstack.shut .wcard { visibility: hidden; opacity: 0; transform: translateY(24px); }
-
-/* The pop-out: the card flies from its place in the stack to the middle (a sheet from the bottom on phones). */
-.wpop { width: min(560px, calc(100% - 32px)); max-height: 88vh; padding: 0; border: 0; background: none; color: var(--text); overflow: visible; }
-.wpop::backdrop { background: rgba(0, 0, 0, .5); }
-.wpop-in { max-height: 88vh; overflow: auto; padding: 18px 22px 24px; border-radius: 24px; border: 1px solid var(--line); background: var(--surface);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .35); transform-origin: 0 0; }
-.wpop-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.wpop-top h3 { flex: 1; margin: 0; }
-.wpop-x { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--text); font-size: 22px; cursor: pointer; }
-.wpop-body { display: grid; gap: 14px; }
-.wpop-body p { margin: 0; }
-@media (max-width: 640px) { .wpop { width: 100%; max-width: 100%; margin: auto 0 0; } .wpop-in { border-radius: 24px 24px 0 0; } }
-
+.wstack.shut .wcard { visibility: hidden; opacity: 0; transform: translateY(40px); } /* then they come up out of the pocket */
+@media (prefers-reduced-motion: reduce) { .wcard, .wcover, .wcover .shackle, .wc-plus { transition: none; } }
 /* Trash: three notes sit above a red bin. Empty it: they drop in one by one, the bin gulps and goes grey. */
 .a-bin { display: grid; place-items: center; align-content: center; gap: 14px; }
 .bnotes { display: flex; gap: 10px; }
@@ -865,3 +881,8 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
 .bin-msg:empty { display: none; }
 @keyframes msgin { from { opacity: 0; transform: translate(-50%, -8px); } }
 @media (prefers-reduced-motion: reduce) { .wcard, .wcover, .wcover .shackle, .bnotes i, .a-bin .bin { transition: none; animation: none; } }
+/* Phones: the icon, the name, the lamp and the button don't fit on one line; the icon goes, the lamp moves closer. */
+@media (max-width: 480px) { .lamp { margin: 0 4px 0 8px; } .top .btn { white-space: nowrap; } }
+@media (max-width: 440px) { .top .logo img { display: none; } }
+/* "Pull me" floats over the page under the lamp: a small label, so it never reads as part of the text under it. */
+.pull-me { padding: 5px 9px; border-radius: 10px; background: var(--surface); box-shadow: 0 4px 12px rgba(0, 0, 0, .14); }

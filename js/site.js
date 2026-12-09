@@ -185,7 +185,7 @@
     if (reduceMQ.matches || lite) { room.classList.add('on'); return; }
     // With a mouse the light is off until you point at the words; touch screens get a light that drifts.
     const touch = matchMedia('(hover: none)').matches;
-    let mouse = false, seen = false, running = false, t = 0;
+    let mouse = false, seen = false, running = false, t = 0, hold = 0;
     const put = (x, y) => { // x, y: inside the room; the lit copy needs them inside itself
       const r = room.getBoundingClientRect(), d = dim.getBoundingClientRect();
       room.style.setProperty('--gx', x + 'px'); room.style.setProperty('--gy', y + 'px');
@@ -196,9 +196,14 @@
       mouse = true; const r = room.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top);
     });
     room.addEventListener('pointerleave', () => { mouse = false; if (!touch) put(-999, -999); });
+    // A finger on a phone: the light jumps to where you touch, stays a moment, then drifts on.
+    room.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse') return;
+      const r = room.getBoundingClientRect(); put(e.clientX - r.left, e.clientY - r.top); hold = performance.now() + 2500;
+    });
     const drift = () => {
       if (!seen) { running = false; return; }
-      if (!mouse) { t += .006; put(room.clientWidth * (.5 + .4 * Math.sin(t)), room.clientHeight * (.5 + .3 * Math.sin(t * 1.7))); }
+      if (!mouse && performance.now() > hold) { t += .006; put(room.clientWidth * (.5 + .4 * Math.sin(t)), room.clientHeight * (.5 + .3 * Math.sin(t * 1.7))); }
       requestAnimationFrame(drift);
     };
     new IntersectionObserver(([e]) => {
@@ -207,37 +212,48 @@
     }).observe(room);
   })();
 
-  /* ---------- Everyday cards: a locked cover, then cards that pop out ---------- */
+  /* ---------- Everyday cards: a locked cover, then a wallet of cards; a tapped card is pulled up and opens in place ---------- */
   (() => {
-    const stack = document.querySelector('.wstack'), pop = document.querySelector('.wpop'), panel = pop.firstElementChild;
-    const body = panel.querySelector('.wpop-body');
-    let from = null; // the card whose demo is in the pop-out
+    const stack = document.querySelector('.wstack'), cards = [...stack.querySelectorAll('.wcard')];
     stack.querySelector('.wcover').addEventListener('click', () => stack.classList.remove('shut'));
-    // The panel flies between the card's place in the stack and its own (or back again).
-    const fly = back => {
-      if (reduceMQ.matches || lite) return Promise.resolve();
-      const a = from.getBoundingClientRect(), b = panel.getBoundingClientRect();
-      const k = [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, opacity: .4 },
-        { transform: 'none', opacity: 1 }];
-      return panel.animate(back ? k.reverse() : k, { duration: 420, easing: 'cubic-bezier(.3, .8, .3, 1)' }).finished;
-    };
+    const LIFT = 46; // how far a card is pulled up out of the wallet before it settles
     stack.addEventListener('click', e => {
       const head = e.target.closest('.wc-head');
       if (!head) return;
-      from = head.parentElement;
-      panel.querySelector('h3').textContent = head.querySelector('h3').textContent;
-      body.append(...from.querySelector('.wc-body').childNodes); // moved, not copied: the demo keeps its state
-      pop.showModal();
-      fly(false);
+      const card = head.parentElement, opening = !card.classList.contains('open'), at = cards.indexOf(card), calm = reduceMQ.matches || lite;
+      const before = cards.map(c => c.getBoundingClientRect());
+      cards.forEach(c => { c.classList.remove('open'); c.lastElementChild.inert = true; c.firstElementChild.setAttribute('aria-expanded', 'false'); });
+      if (opening) { card.classList.add('open'); card.lastElementChild.inert = false; head.setAttribute('aria-expanded', 'true'); }
+      // FLIP: each card glides from where it was to where it is now. Opening, the card and the ones above it rise
+      // first (pulled up out of the wallet), then everything settles; the ones below wait, then slide down.
+      if (!calm) cards.forEach((c, i) => {
+        const now = c.getBoundingClientRect(), dy = before[i].top - now.top, up = opening && i <= at ? LIFT : 0;
+        if (!dy && !up && before[i].height === now.height) return;
+        c.animate([
+          { transform: `translateY(${dy}px)`, height: before[i].height + 'px' },
+          { transform: `translateY(${dy - up}px)`, height: before[i].height + 'px', offset: .35 },
+          { transform: 'none', height: now.height + 'px' }
+        ], { duration: 650, easing: 'cubic-bezier(.3, .8, .3, 1)' });
+      });
+      // Then bring the open card fully onto the screen.
+      if (opening) setTimeout(() => card.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }), calm ? 0 : 650);
     });
-    panel.querySelector('.wpop-x').addEventListener('click', () => fly(true).then(() => pop.close()));
-    pop.addEventListener('close', () => from.querySelector('.wc-body').append(...body.childNodes));
     // Trash: the notes drop into the bin, then it goes grey and says so. Tap again to fill it back up.
     const bin = document.querySelector('[data-bin]');
     bin.addEventListener('click', () => {
       const empty = bin.parentElement.classList.toggle('empty');
       bin.nextElementSibling.textContent = empty ? 'Trash emptied' : '';
     });
+  })();
+
+  /* ---------- The comparison table: IncogNotes' answers stay blacked out until the table is in view ---------- */
+  (() => {
+    const vs = document.querySelector('.vs');
+    if (reduceMQ.matches) return; // shown plainly
+    vs.querySelectorAll('tbody tr').forEach((tr, i) => tr.style.setProperty('--r', i));
+    vs.classList.add('armed');
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { vs.classList.add('seen'); io.disconnect(); } }, { threshold: .3 });
+    io.observe(vs);
   })();
   const device = document.getElementById('device');
 
