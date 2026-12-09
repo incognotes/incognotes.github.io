@@ -821,7 +821,7 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
 .wc-head:hover .wc-plus { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .wc-body { display: none; } /* its content only ever shows in the pop-out */
 
-/* The cover: the shackle springs open first, then the cover drops away and the cards come in one by one. */
+/* "shut", not "locked": the phone mockup hides any .locked. The cover: the shackle springs open first, then the cover drops away and the cards come in one by one. */
 .wcover { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 6px; border-radius: 22px;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; box-shadow: 0 18px 40px rgba(0, 0, 0, .12);
   transition: transform .6s cubic-bezier(.5, 0, .2, 1) .35s, opacity .45s ease .45s, visibility 0s 1s; }
@@ -830,9 +830,9 @@ input:focus-visible + .bx { outline: 2px solid var(--accent-text); outline-offse
 .wcover b { font: 560 1.6rem/1.2 var(--serif); }
 .wcover span { color: var(--muted); }
 .wcover small { margin-top: 10px; color: var(--accent-text); font-size: 13px; }
-.wstack:not(.locked) .wcover { transform: translateY(60px) scale(.94); opacity: 0; visibility: hidden; pointer-events: none; }
-.wstack:not(.locked) .shackle { transform: translateY(-3px) rotate(-28deg); }
-.wstack.locked .wcard { visibility: hidden; opacity: 0; transform: translateY(24px); }
+.wstack:not(.shut) .wcover { transform: translateY(60px) scale(.94); opacity: 0; visibility: hidden; pointer-events: none; }
+.wstack:not(.shut) .shackle { transform: translateY(-3px) rotate(-28deg); }
+.wstack.shut .wcard { visibility: hidden; opacity: 0; transform: translateY(24px); }
 
 /* The pop-out: the card flies from its place in the stack to the middle (a sheet from the bottom on phones). */
 .wpop { width: min(560px, calc(100% - 32px)); max-height: 88vh; padding: 0; border: 0; background: none; color: var(--text); overflow: visible; }

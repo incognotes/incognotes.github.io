@@ -212,7 +212,7 @@
     const stack = document.querySelector('.wstack'), pop = document.querySelector('.wpop'), panel = pop.firstElementChild;
     const body = panel.querySelector('.wpop-body');
     let from = null; // the card whose demo is in the pop-out
-    stack.querySelector('.wcover').addEventListener('click', () => stack.classList.remove('locked'));
+    stack.querySelector('.wcover').addEventListener('click', () => stack.classList.remove('shut'));
     // The panel flies between the card's place in the stack and its own (or back again).
     const fly = back => {
       if (reduceMQ.matches || lite) return Promise.resolve();
